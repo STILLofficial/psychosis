@@ -191,7 +191,7 @@
                 <h2>프로젝트 후원</h2>
                 <p>여러분의 후원은 다큐멘터리 제작에 큰 힘이 됩니다</p>
             </div>
-            <div class="donation-methods">
+            < class="donation-methods">
                 <a href="https://toss.me/wearepsychopaths" target="_blank" class="donation-card toss">
                     <div class="donation-icon">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
@@ -217,16 +217,15 @@
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></svg>
                     </div>
                     <div class="donation-info">
-                        <span class="donation-label">국민은행</span>
+                        <span class="donation-label">카카오뱅크</span>
                         <span class="donation-desc">계좌번호 복사하기</span>
                     </div>
                     <span class="donation-arrow">→</span>
                 </div>
-            </div>
             <div id="bankInfoPanel" class="bank-info-panel">
                 <div class="bank-info-content">
-                    <span class="bank-name">국민은행</span>
-                    <span class="bank-account" id="bankAccountNum">333330030883-5</span>
+                    <span class="bank-name">카카오뱅크</span>
+                    <span class="bank-account" id="bankAccountNum">3333-3300-3088-35</span>
                     <span class="bank-owner">예금주: 임주은</span>
                 </div>
                 <button class="copy-btn" onclick="copyAccount()">복사</button>
@@ -351,7 +350,7 @@
             panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
         }
         function copyAccount() {
-            navigator.clipboard.writeText('33333003088-35').then(() => {
+            navigator.clipboard.writeText('3333-3300-3088-35').then(() => {
                 const btn = document.querySelector('.copy-btn');
                 btn.textContent = '복사됨!';
                 btn.style.background = '#A67A60';
