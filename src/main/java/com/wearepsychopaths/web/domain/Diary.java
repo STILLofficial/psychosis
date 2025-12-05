@@ -35,6 +35,8 @@ public class Diary {
     private String content;
 
     private String nickname;
+    private String category;
+    private String password;
 
     @Column(columnDefinition = "TEXT")
     private String aiComment;

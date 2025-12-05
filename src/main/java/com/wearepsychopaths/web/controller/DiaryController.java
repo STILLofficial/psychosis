@@ -70,24 +70,28 @@ public class DiaryController {
     @PostMapping("/save")
     public String save(@RequestParam String content,
                        @RequestParam(required = false, defaultValue = "익명") String nickname,
-                       @RequestParam(required = false) MultipartFile file,
-                       @RequestParam(required = false) String youtubeUrl) throws IOException {
+                       @RequestParam(required = false) String category,
+                       @RequestParam(required = false) String password,
+                       @RequestParam(required = false) MultipartFile imageFile,
+                       @RequestParam(required = false) String youtubeLink) throws IOException {
         
         String aiReply = claudeService.getConsolation(content);
         
         String base64Image = null;
-        if (file != null && !file.isEmpty()) {
-            base64Image = Base64.getEncoder().encodeToString(file.getBytes());
+        if (imageFile != null && !imageFile.isEmpty()) {
+            base64Image = Base64.getEncoder().encodeToString(imageFile.getBytes());
         }
 
         String embedUrl = null;
-        if (youtubeUrl != null && !youtubeUrl.isEmpty()) {
-            embedUrl = convertToEmbedUrl(youtubeUrl);
+        if (youtubeLink != null && !youtubeLink.isEmpty()) {
+            embedUrl = convertToEmbedUrl(youtubeLink);
         }
 
         Diary diary = Diary.builder()
                 .content(content)
                 .nickname(nickname)
+                .category(category)
+                .password(password)
                 .isPublic(true)
                 .aiComment(aiReply)
                 .image(base64Image)
@@ -95,6 +99,15 @@ public class DiaryController {
                 .build();
         
         diaryRepository.save(diary);
+        return "redirect:/your-diary";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id, @RequestParam String password) {
+        Diary diary = diaryRepository.findById(id).orElse(null);
+        if (diary != null && diary.getPassword() != null && diary.getPassword().equals(password)) {
+            diaryRepository.delete(diary);
+        }
         return "redirect:/your-diary";
     }
 
