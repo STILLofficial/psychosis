@@ -2,160 +2,372 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
 <head>
     <style>
-        .timeline-scroll-container {
-            overflow-x: auto;
-            white-space: nowrap;
-            padding: 40px 20px;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
-            margin-bottom: 30px;
-            border: 1px solid #eee;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        .diary-hero {
+            text-align: center;
+            padding: 60px 0;
+            margin-bottom: 50px;
+            border-bottom: 1px solid rgba(166,122,96,0.2);
         }
-        .timeline-scroll-container::-webkit-scrollbar { display: none; }
-
-        .timeline-track {
-            position: relative;
-            display: flex;
-            align-items: center;
-            min-width: max-content;
-            height: 100px;
-            padding: 0 20px;
+        .diary-hero h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin: 0 0 15px 0;
+            font-weight: normal;
+            letter-spacing: 2px;
         }
-        .timeline-track::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 50%;
-            height: 2px;
-            background: #e0e0e0;
-            z-index: 0;
+        .diary-hero p {
+            color: var(--text-mute);
+            font-size: 1.1rem;
+            margin: 0;
         }
 
-        .timeline-point-wrapper {
-            position: relative;
+        .person-filter {
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0 30px;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .filter-btn {
+            padding: 12px 30px;
+            border-radius: 30px;
             cursor: pointer;
-            z-index: 1;
+            transition: all 0.3s;
+            border: 1px solid rgba(166,122,96,0.3);
+            background: transparent;
+            color: var(--text-mute);
         }
-        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        .filter-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .filter-dot.jueun { background: var(--secondary); }
+        .filter-dot.mom { background: #78909c; }
+
+        .timeline-container {
+            position: relative;
+            padding: 20px 0;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--secondary), transparent);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 50px;
+            position: relative;
+            opacity: 0;
+            animation: fadeInUp 0.6s forwards;
+        }
+        .timeline-item:nth-child(odd) { flex-direction: row; }
+        .timeline-item:nth-child(even) { flex-direction: row-reverse; }
+
+        .timeline-content {
+            width: 45%;
+            padding: 30px;
+            background: var(--bg-surface);
+            border-radius: 16px;
+            border: 1px solid rgba(166,122,96,0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-color: var(--secondary);
+        }
+        .timeline-content.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+        .timeline-content.active .content-title,
+        .timeline-content.active .content-date,
+        .timeline-content.active .content-preview {
+            color: white;
+        }
+
+        .timeline-dot-wrapper {
+            width: 10%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 35px;
+        }
         .timeline-dot {
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: #ccc;
-            border: 4px solid white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
+            border: 4px solid var(--bg-main);
+            z-index: 2;
+            transition: all 0.3s;
+        }
+        .timeline-dot.jueun { background: var(--secondary); }
+        .timeline-dot.mom { background: #78909c; }
+        .timeline-item:hover .timeline-dot {
+            transform: scale(1.3);
+            box-shadow: 0 0 20px rgba(166,122,96,0.5);
+        }
+
+        .timeline-spacer { width: 45%; }
+
+        .content-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-bottom: 12px;
+        }
+        .badge-jueun { background: rgba(166,122,96,0.2); color: var(--secondary); }
+        .badge-mom { background: rgba(120,144,156,0.2); color: #78909c; }
+        .timeline-content.active .content-badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .content-year {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-weight: normal;
+        }
+        .timeline-content.active .content-year { color: white; }
+
+        .content-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .content-date {
+            font-size: 0.85rem;
+            color: var(--text-mute);
+            margin-bottom: 15px;
+        }
+        .content-preview {
+            color: var(--text-body);
+            line-height: 1.7;
+            font-size: 0.95rem;
+            white-space: pre-line;
+        }
+
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .detail-modal.active { display: flex; }
+        .detail-box {
+            background: var(--bg-surface);
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+            border: 1px solid rgba(166,122,96,0.3);
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .detail-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-mute);
+            transition: 0.3s;
+        }
+        .detail-close:hover { color: var(--primary); }
+        .detail-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        .detail-year {
+            font-size: 3rem;
+            color: var(--primary);
             margin-bottom: 10px;
         }
-        .timeline-point-wrapper.active .timeline-dot {
-            transform: scale(1.3);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        .detail-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .detail-date {
+            color: var(--text-mute);
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+        .detail-content {
+            color: var(--text-body);
+            line-height: 2;
+            font-size: 1.05rem;
+            white-space: pre-line;
         }
 
-        .dot-jueun { background-color: var(--primary); }
-        .dot-sungyeong { background-color: #999; }
-
-        .timeline-date-label {
-            font-size: 0.9rem;
-            font-weight: bold;
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
             color: var(--text-mute);
         }
+        .empty-state .icon { font-size: 4rem; margin-bottom: 20px; opacity: 0.5; }
 
-        .timeline-details-box {
-            background: var(--primary);
-            color: white;
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(89, 58, 40, 0.2);
-            min-height: 200px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            transition: all 0.3s ease;
-            opacity: 1;
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .timeline-details-box.fade-out { opacity: 0; transform: translateY(10px); }
-        .timeline-details-box.fade-in { opacity: 1; transform: translateY(0); }
+        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(5) { animation-delay: 0.5s; }
+
+        @media (max-width: 768px) {
+            .timeline-line { left: 20px; }
+            .timeline-item { flex-direction: row !important; }
+            .timeline-content { width: calc(100% - 60px); margin-left: 40px; }
+            .timeline-dot-wrapper { 
+                width: 40px; 
+                position: absolute; 
+                left: 0; 
+                padding-top: 30px;
+            }
+            .timeline-spacer { display: none; }
+            .diary-hero h1 { font-size: 1.8rem; }
+            .person-filter { flex-wrap: wrap; }
+        }
     </style>
 </head>
 
 <div layout:fragment="content">
-    <h2 style="color: var(--primary); margin-bottom: 10px;" data-aos="fade-down">나의 정신병 일지</h2>
-    <p style="color: var(--text-mute); margin-bottom: 40px;" data-aos="fade-down" data-aos-delay="100">감독이자 딸인 주은의 시선으로 기록된 삶의 궤적입니다.</p>
+    <div class="diary-hero" data-aos="fade-down">
+        <h1>나의 정신병 일지</h1>
+        <p>감독이자 딸인 주은의 시선으로 기록된 삶의 궤적입니다</p>
+    </div>
 
-    <div class="timeline-section-wrapper" data-aos="fade-up">
+    <div class="person-filter" data-aos="fade-up">
+        <div class="filter-btn active" onclick="filterTimeline('all', this)">
+            <span>전체 보기</span>
+        </div>
+        <div class="filter-btn" onclick="filterTimeline('JUEUN', this)">
+            <span class="filter-dot jueun"></span>주은
+        </div>
+        <div class="filter-btn" onclick="filterTimeline('MOM', this)">
+            <span class="filter-dot mom"></span>순경
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(timelines)}" class="empty-state" data-aos="fade-up">
+        <div class="icon">📅</div>
+        <h3 style="color: var(--primary); margin-bottom: 10px;">아직 기록이 없습니다</h3>
+        <p>곧 이야기가 채워질 예정입니다</p>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(timelines)}" class="timeline-container" data-aos="fade-up">
+        <div class="timeline-line"></div>
         
-        <div class="timeline-scroll-container">
-            <div class="timeline-track">
-                <div th:each="item, iterStat : ${timelines}" 
-                     class="timeline-point-wrapper"
-                     th:classappend="${iterStat.first} ? 'active' : ''"
-                     th:onclick="showDetail(this, [[${item.title}]], [[${item.content}]], [[${#temporals.format(item.date, 'yyyy.MM.dd')}]], [[${item.person}]])">
-                    
-                    <div class="timeline-dot" 
-                         th:classappend="${item.person == 'JUEUN'} ? 'dot-jueun' : 'dot-sungyeong'"></div>
-                    
-                    <span class="timeline-date-label" th:text="${#temporals.format(item.date, 'yyyy')}">YYYY</span>
-                </div>
+        <div th:each="item, stat : ${timelines}" 
+             class="timeline-item"
+             th:data-person="${item.person}"
+             th:onclick="|openDetail('${item.title}', '${item.content}', '${#temporals.format(item.date, 'yyyy.MM.dd')}', '${item.person}', '${#temporals.format(item.date, 'yyyy')}')|">
+            
+            <div class="timeline-content">
+                <span class="content-badge" th:classappend="${item.person == 'JUEUN'} ? 'badge-jueun' : 'badge-mom'"
+                      th:text="${item.person == 'JUEUN'} ? '주은' : '순경'">인물</span>
+                <div class="content-year" th:text="${#temporals.format(item.date, 'yyyy')}">2025</div>
+                <div class="content-title" th:text="${item.title}">제목</div>
+                <div class="content-date" th:text="${#temporals.format(item.date, 'yyyy.MM.dd')}">날짜</div>
+                <div class="content-preview" th:text="${#strings.abbreviate(item.content, 100)}">내용</div>
             </div>
+            
+            <div class="timeline-dot-wrapper">
+                <div class="timeline-dot" th:classappend="${item.person == 'JUEUN'} ? 'jueun' : 'mom'"></div>
+            </div>
+            
+            <div class="timeline-spacer"></div>
         </div>
+    </div>
 
-        <div id="detailBox" class="timeline-details-box">
-            <div th:if="${not #lists.isEmpty(timelines)}">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-                    <span id="detailPersonBadge" class="item-badge" 
-                        th:style="${timelines[0].person == 'JUEUN'} ? 'background:white; color:var(--primary);' : 'background:#ccc; color:white;'"
-                        th:text="${timelines[0].person == 'JUEUN' ? '주은' : '순경'}">인물</span>
-                    <h3 id="detailTitle" style="margin: 0; font-size: 1.5rem;" th:text="${timelines[0].title}">제목</h3>
-                </div>
-                <p id="detailDate" style="opacity: 0.8; margin-bottom: 20px;" th:text="${#temporals.format(timelines[0].date, 'yyyy.MM.dd')}">날짜</p>
-                <p id="detailContent" style="font-size: 1.1rem; line-height: 1.8; white-space: pre-line;" th:text="${timelines[0].content}">내용</p>
-            </div>
-            <div th:if="${#lists.isEmpty(timelines)}" style="text-align: center; opacity: 0.7;">
-                등록된 타임라인 기록이 없습니다.
-            </div>
+    <div class="detail-modal" id="detailModal" onclick="closeDetail(event)">
+        <div class="detail-box" onclick="event.stopPropagation()">
+            <span class="detail-close" onclick="closeDetail()">&times;</span>
+            <span id="modalBadge" class="detail-badge badge-jueun">주은</span>
+            <div id="modalYear" class="detail-year">2025</div>
+            <div id="modalTitle" class="detail-title">제목</div>
+            <div id="modalDate" class="detail-date">날짜</div>
+            <div id="modalContent" class="detail-content">내용</div>
         </div>
-
     </div>
 
     <script>
-        function showDetail(element, title, content, date, personCode) {
-            document.querySelectorAll('.timeline-point-wrapper').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
-
-            const detailBox = document.getElementById('detailBox');
-            detailBox.classList.add('fade-out');
-
-            setTimeout(() => {
-                document.getElementById('detailTitle').innerText = title;
-                document.getElementById('detailContent').innerText = content;
-                document.getElementById('detailDate').innerText = date;
-                
-                const personBadge = document.getElementById('detailPersonBadge');
-                
-                if (personCode === 'JUEUN') {
-                    personBadge.innerText = '주은';
-                    personBadge.style.background = 'white';
-                    personBadge.style.color = 'var(--primary)';
-                } else {
-                    personBadge.innerText = '순경';
-                    personBadge.style.background = '#ccc';
-                    personBadge.style.color = 'white';
-                }
-
-                detailBox.classList.remove('fade-out');
-                detailBox.classList.add('fade-in');
-                setTimeout(() => detailBox.classList.remove('fade-in'), 300);
-            }, 300);
+        function openDetail(title, content, date, person, year) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalContent').innerText = content;
+            document.getElementById('modalDate').innerText = date;
+            document.getElementById('modalYear').innerText = year;
+            
+            const badge = document.getElementById('modalBadge');
+            if (person === 'JUEUN') {
+                badge.innerText = '주은';
+                badge.className = 'detail-badge badge-jueun';
+            } else {
+                badge.innerText = '순경';
+                badge.className = 'detail-badge badge-mom';
+            }
+            
+            document.getElementById('detailModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
+
+        function closeDetail(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('detailModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function filterTimeline(person, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                if (person === 'all' || item.dataset.person === person) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDetail();
+        });
     </script>
 </div>
 </html>
