@@ -1,7 +1,7 @@
 @font-face {
     font-family: 'Changwon';
-    src: url('/fonts/ChangwonDangamAsac.otf') format('opentype'),
-         url('/fonts/ChangwonDangamAsac.ttf') format('truetype');
+    src: url('/fonts/ChangwonDangamRound.otf') format('opentype'),
+         url('/fonts/ChangwonDangamRound.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
 }
