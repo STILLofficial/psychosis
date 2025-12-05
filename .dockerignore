@@ -1,0 +1,16 @@
+# flyctl launch added from .gitignore
+**/.DS_Store
+**/.gradle
+**/build
+**/*.class
+**/*.jar
+**/*.war
+**/*.log
+**/.idea
+**/*.iml
+**/.vscode
+**/target
+**/node_modules
+**/.env
+**/application-local.yml
+fly.toml
