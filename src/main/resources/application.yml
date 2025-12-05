@@ -1,37 +1,27 @@
 spring:
-  application:
-    name: psychosis-diary
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/diary_db}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:password}
-    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
   jpa:
     hibernate:
       ddl-auto: update
-    properties:
-      hibernate:
-        format_sql: true
-    show-sql: true
-  thymeleaf:
-    cache: false
+    show-sql: false
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
-  jackson:
-    time-zone: Asia/Seoul
-
-anthropic:
-  api-key: ${ANTHROPIC_API_KEY}
-
-admin:
-  username: ${ADMIN_USERNAME:admin}
-  password: ${ADMIN_PASSWORD:changeme}
 
 server:
   port: 8080
   address: 0.0.0.0
-  tomcat:
-    remoteip:
-      protocol-header: x-forwarded-proto
+  compression:
+    enabled: false
+  http2:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
