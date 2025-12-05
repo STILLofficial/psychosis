@@ -27,6 +27,7 @@
             border-bottom: 3px solid transparent;
             transition: 0.2s;
             border-radius: 8px 8px 0 0;
+            user-select: none;
         }
 
         .tab-btn:hover {
@@ -70,21 +71,9 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
 
-        .stat-icon {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-
-        .stat-number {
-            font-size: 2.5rem;
-            color: var(--primary);
-            margin-bottom: 5px;
-        }
-
-        .stat-label {
-            color: var(--text-mute);
-            font-size: 0.9rem;
-        }
+        .stat-icon { font-size: 2.5rem; margin-bottom: 10px; }
+        .stat-number { font-size: 2.5rem; color: var(--primary); margin-bottom: 5px; }
+        .stat-label { color: var(--text-mute); font-size: 0.9rem; }
 
         .quick-actions {
             display: grid;
@@ -113,9 +102,7 @@
             transform: translateX(5px);
         }
 
-        .quick-btn span:first-child {
-            font-size: 1.5rem;
-        }
+        .quick-btn span:first-child { font-size: 1.5rem; }
 
         .recent-section {
             display: grid;
@@ -146,25 +133,10 @@
             align-items: center;
         }
 
-        .recent-item:last-child {
-            border-bottom: none;
-        }
-
-        .recent-item-title {
-            color: var(--text-body);
-            font-size: 0.95rem;
-        }
-
-        .recent-item-date {
-            color: var(--text-mute);
-            font-size: 0.8rem;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 30px;
-            color: var(--text-mute);
-        }
+        .recent-item:last-child { border-bottom: none; }
+        .recent-item-title { color: var(--text-body); font-size: 0.95rem; }
+        .recent-item-date { color: var(--text-mute); font-size: 0.8rem; }
+        .empty-state { text-align: center; padding: 30px; color: var(--text-mute); }
 
         .admin-layout {
             display: grid;
@@ -179,16 +151,8 @@
             padding: 25px;
         }
 
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--primary);
-            font-size: 0.9rem;
-        }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; color: var(--primary); font-size: 0.9rem; }
 
         .form-control {
             width: 100%;
@@ -200,25 +164,11 @@
             font-size: 1rem;
         }
 
-        .form-control:focus {
-            outline: none;
-            border-color: var(--secondary);
-        }
+        .form-control:focus { outline: none; border-color: var(--secondary); }
+        textarea.form-control { min-height: 100px; resize: vertical; }
+        select.form-control { cursor: pointer; }
 
-        textarea.form-control {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        select.form-control {
-            cursor: pointer;
-        }
-
-        .item-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
+        .item-list { list-style: none; padding: 0; margin: 0; }
 
         .item-list li {
             display: flex;
@@ -240,13 +190,8 @@
             margin-right: 10px;
         }
 
-        .badge-gallery {
-            background: #5c6bc0;
-        }
-
-        .badge-video {
-            background: #ef5350;
-        }
+        .badge-gallery { background: #5c6bc0; }
+        .badge-video { background: #ef5350; }
 
         .data-table {
             width: 100%;
@@ -256,21 +201,14 @@
             overflow: hidden;
         }
 
-        .data-table th,
-        .data-table td {
+        .data-table th, .data-table td {
             padding: 15px;
             text-align: left;
             border-bottom: 1px solid rgba(217, 217, 217, 0.1);
         }
 
-        .data-table th {
-            background: rgba(166, 122, 96, 0.2);
-            color: var(--primary);
-        }
-
-        .data-table tr:hover {
-            background: rgba(166, 122, 96, 0.05);
-        }
+        .data-table th { background: rgba(166, 122, 96, 0.2); color: var(--primary); }
+        .data-table tr:hover { background: rgba(166, 122, 96, 0.05); }
 
         .btn-delete {
             color: #ef5350;
@@ -282,10 +220,7 @@
             transition: 0.2s;
         }
 
-        .btn-delete:hover {
-            background: #ef5350;
-            color: white;
-        }
+        .btn-delete:hover { background: #ef5350; color: white; }
 
         .sub-tab-box {
             display: flex;
@@ -306,18 +241,10 @@
             transition: 0.2s;
         }
 
-        .sub-tab-btn.active {
-            background: var(--secondary);
-            color: white;
-        }
+        .sub-tab-btn.active { background: var(--secondary); color: white; }
 
-        .sub-form {
-            display: none;
-        }
-
-        .sub-form.active {
-            display: block;
-        }
+        .sub-form { display: none; }
+        .sub-form.active { display: block; }
 
         .chat-log-box {
             background: var(--bg-main);
@@ -328,57 +255,25 @@
             padding: 20px;
         }
 
-        .chat-log-item {
-            border-bottom: 1px solid rgba(217, 217, 217, 0.1);
-            padding: 15px 0;
-        }
-
-        .chat-log-item:last-child {
-            border-bottom: none;
-        }
-
-        .chat-log-time {
-            font-size: 0.8rem;
-            color: var(--text-mute);
-            margin-bottom: 8px;
-        }
-
-        .chat-log-user {
-            color: var(--primary);
-        }
-
-        .chat-log-bot {
-            color: var(--secondary);
-            margin-top: 5px;
-        }
+        .chat-log-item { border-bottom: 1px solid rgba(217, 217, 217, 0.1); padding: 15px 0; }
+        .chat-log-item:last-child { border-bottom: none; }
+        .chat-log-time { font-size: 0.8rem; color: var(--text-mute); margin-bottom: 8px; }
+        .chat-log-user { color: var(--primary); }
+        .chat-log-bot { color: var(--secondary); margin-top: 5px; }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @media (max-width: 900px) {
-            .admin-layout {
-                grid-template-columns: 1fr;
-            }
-            .recent-section {
-                grid-template-columns: 1fr;
-            }
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .admin-layout { grid-template-columns: 1fr; }
+            .recent-section { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 500px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
+            .stats-grid { grid-template-columns: 1fr; }
         }
     </style>
 
@@ -389,13 +284,13 @@
         </form>
     </div>
 
-    <div class="admin-tabs">
-        <div class="tab-btn active" onclick="showTab('overview', this)">🏠 개요</div>
-        <div class="tab-btn" onclick="showTab('my-diary', this)">🧬 연대기</div>
-        <div class="tab-btn" onclick="showTab('archive', this)">📂 아카이빙</div>
-        <div class="tab-btn" onclick="showTab('movie', this)">🎬 영화</div>
-        <div class="tab-btn" onclick="showTab('diary', this)">📖 일기</div>
-        <div class="tab-btn" onclick="showTab('chat', this)">💬 챗봇</div>
+    <div class="admin-tabs" id="adminTabs">
+        <div class="tab-btn active" data-tab="overview">🏠 개요</div>
+        <div class="tab-btn" data-tab="my-diary">🧬 연대기</div>
+        <div class="tab-btn" data-tab="archive">📂 아카이빙</div>
+        <div class="tab-btn" data-tab="movie">🎬 영화</div>
+        <div class="tab-btn" data-tab="diary">📖 일기</div>
+        <div class="tab-btn" data-tab="chat">💬 챗봇</div>
     </div>
 
     <div id="tab-overview" class="admin-section active">
@@ -433,15 +328,15 @@
                 <span>✏️</span>
                 <span>새 일기 작성</span>
             </a>
-            <div class="quick-btn" onclick="showTab('my-diary', document.querySelectorAll('.tab-btn')[1])">
+            <div class="quick-btn" data-goto="my-diary">
                 <span>🧬</span>
                 <span>연대기 추가</span>
             </div>
-            <div class="quick-btn" onclick="showTab('archive', document.querySelectorAll('.tab-btn')[2])">
+            <div class="quick-btn" data-goto="archive">
                 <span>📷</span>
                 <span>사진 업로드</span>
             </div>
-            <div class="quick-btn" onclick="showTab('movie', document.querySelectorAll('.tab-btn')[3])">
+            <div class="quick-btn" data-goto="movie">
                 <span>🎬</span>
                 <span>영화 정보 수정</span>
             </div>
@@ -454,9 +349,7 @@
         <div class="recent-section">
             <div class="recent-card">
                 <h4>📖 최근 일기</h4>
-                <div th:if="${diaries == null || #lists.isEmpty(diaries)}" class="empty-state">
-                    등록된 일기가 없습니다
-                </div>
+                <div th:if="${diaries == null || #lists.isEmpty(diaries)}" class="empty-state">등록된 일기가 없습니다</div>
                 <div th:each="diary, stat : ${diaries}" th:if="${stat.index < 5}" class="recent-item">
                     <div>
                         <div class="recent-item-title" th:text="${#strings.abbreviate(diary.content, 40)}">내용</div>
@@ -467,9 +360,7 @@
             </div>
             <div class="recent-card">
                 <h4>💬 최근 챗봇 대화</h4>
-                <div th:if="${chatLogs == null || #lists.isEmpty(chatLogs)}" class="empty-state">
-                    대화 기록이 없습니다
-                </div>
+                <div th:if="${chatLogs == null || #lists.isEmpty(chatLogs)}" class="empty-state">대화 기록이 없습니다</div>
                 <div th:each="log, stat : ${chatLogs}" th:if="${stat.index < 5}" class="recent-item">
                     <div>
                         <div class="recent-item-title" th:text="${#strings.abbreviate(log.userMessage, 35)}">메시지</div>
@@ -507,9 +398,7 @@
 
             <div>
                 <h3 style="margin-top: 0; color: var(--primary);">등록된 연대기</h3>
-                <div th:if="${timelines == null || #lists.isEmpty(timelines)}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">
-                    등록된 기록이 없습니다
-                </div>
+                <div th:if="${timelines == null || #lists.isEmpty(timelines)}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">등록된 기록이 없습니다</div>
                 <ul class="item-list">
                     <li th:each="item : ${timelines}">
                         <div style="flex: 1;">
@@ -533,9 +422,9 @@
             <div class="card" style="height: fit-content; position: sticky; top: 20px;">
                 <h3 style="margin-top: 0; color: var(--primary); margin-bottom: 20px;">📂 자료 등록</h3>
 
-                <div class="sub-tab-box">
-                    <div class="sub-tab-btn active" onclick="showSubTab('form-gallery', this)">🖼️ 갤러리</div>
-                    <div class="sub-tab-btn" onclick="showSubTab('form-video', this)">🎬 영상</div>
+                <div class="sub-tab-box" id="subTabBox">
+                    <div class="sub-tab-btn active" data-form="form-gallery">🖼️ 갤러리</div>
+                    <div class="sub-tab-btn" data-form="form-video">🎬 영상</div>
                 </div>
 
                 <form id="form-gallery" class="sub-form active" action="/admin/archive/save" method="post" enctype="multipart/form-data">
@@ -571,9 +460,7 @@
 
             <div>
                 <h3 style="margin-top: 0; color: var(--primary);">등록된 자료</h3>
-                <div th:if="${(galleries == null || #lists.isEmpty(galleries)) && (videos == null || #lists.isEmpty(videos))}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">
-                    등록된 자료가 없습니다
-                </div>
+                <div th:if="${(galleries == null || #lists.isEmpty(galleries)) && (videos == null || #lists.isEmpty(videos))}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">등록된 자료가 없습니다</div>
                 <ul class="item-list">
                     <li th:each="item : ${galleries}">
                         <div style="display: flex; align-items: center; gap: 15px; flex: 1;">
@@ -641,9 +528,7 @@
 
             <div>
                 <h3 style="margin-top: 0; color: var(--primary);">등장인물 목록</h3>
-                <div th:if="${characters == null || #lists.isEmpty(characters)}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">
-                    등록된 인물이 없습니다
-                </div>
+                <div th:if="${characters == null || #lists.isEmpty(characters)}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">등록된 인물이 없습니다</div>
                 <ul class="item-list">
                     <li th:each="char : ${characters}">
                         <div>
@@ -661,9 +546,7 @@
 
     <div id="tab-diary" class="admin-section">
         <h3 style="color: var(--primary); margin-bottom: 20px;">📖 일기 관리</h3>
-        <div th:if="${diaries == null || #lists.isEmpty(diaries)}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">
-            등록된 일기가 없습니다
-        </div>
+        <div th:if="${diaries == null || #lists.isEmpty(diaries)}" class="empty-state" style="background: var(--bg-surface); border-radius: 12px; padding: 40px;">등록된 일기가 없습니다</div>
         <table th:if="${diaries != null && !#lists.isEmpty(diaries)}" class="data-table">
             <thead>
                 <tr>
@@ -701,9 +584,7 @@
 
         <h3 style="color: var(--primary); margin-bottom: 20px;">📝 최근 대화 로그</h3>
         <div class="chat-log-box">
-            <div th:if="${chatLogs == null || #lists.isEmpty(chatLogs)}" class="empty-state">
-                대화 기록이 없습니다
-            </div>
+            <div th:if="${chatLogs == null || #lists.isEmpty(chatLogs)}" class="empty-state">대화 기록이 없습니다</div>
             <div th:each="log : ${chatLogs}" class="chat-log-item">
                 <div class="chat-log-time" th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></div>
                 <div class="chat-log-user">
@@ -719,19 +600,44 @@
     </div>
 
     <script>
-        function showTab(tabName, btn) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById('tab-' + tabName).classList.add('active');
-        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const sections = document.querySelectorAll('.admin-section');
+            
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    
+                    tabs.forEach(function(t) { t.classList.remove('active'); });
+                    sections.forEach(function(s) { s.classList.remove('active'); });
+                    
+                    this.classList.add('active');
+                    document.getElementById('tab-' + tabName).classList.add('active');
+                });
+            });
 
-        function showSubTab(formId, btn) {
-            document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.sub-form').forEach(f => f.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById(formId).classList.add('active');
-        }
+            document.querySelectorAll('.quick-btn[data-goto]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const target = this.getAttribute('data-goto');
+                    tabs.forEach(function(t) {
+                        if (t.getAttribute('data-tab') === target) {
+                            t.click();
+                        }
+                    });
+                });
+            });
+
+            const subTabs = document.querySelectorAll('.sub-tab-btn');
+            subTabs.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const formId = this.getAttribute('data-form');
+                    subTabs.forEach(function(b) { b.classList.remove('active'); });
+                    document.querySelectorAll('.sub-form').forEach(function(f) { f.classList.remove('active'); });
+                    this.classList.add('active');
+                    document.getElementById(formId).classList.add('active');
+                });
+            });
+        });
     </script>
 
 </div>
