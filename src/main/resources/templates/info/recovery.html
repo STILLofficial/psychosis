@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <style>
+        .recovery-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 768px) {
+            .recovery-layout { grid-template-columns: 1fr; }
+        }
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<div layout:fragment="content">
+    <h2 style="color: var(--primary); margin-bottom: 30px;" data-aos="fade-right">당신의 회복 일지</h2>
+
+    <div class="recovery-layout">
+        
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <div class="card" data-aos="fade-up">
+                <h3 style="color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 15px;">조현병 바로 알기</h3>
+                <p><strong>조현병이란?</strong><br>망상, 환청, 와해된 언어, 정서적 둔감 등의 증상과 더불어 사회적 기능에 장애를 일으키는 질환입니다.</p>
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                    <span style="color: var(--secondary); font-weight: bold;">⚠️ 주요 증상</span><br>
+                    - 양성증상: 환청, 망상 (급성기)<br>
+                    - 음성증상: 감정 둔마, 무의욕 (만성기)
+                </div>
+            </div>
+
+            <div class="card" data-aos="fade-up" data-aos-delay="100">
+                <h3 style="color: var(--primary);">자가진단 체크리스트</h3>
+                <p style="color: var(--text-mute); font-size: 0.9rem;">최근 2주간의 상태를 체크해보세요.</p>
+                
+                <div id="checklist">
+                    <div class="checklist-item"><label><input type="checkbox"> 누군가 나를 감시하거나 해치려 한다고 느낀다.</label></div>
+                    <div class="checklist-item"><label><input type="checkbox"> 다른 사람에게는 들리지 않는 소리가 들린다.</label></div>
+                    <div class="checklist-item"><label><input type="checkbox"> 내 생각이 내 것이 아닌 것 같거나, 누군가 조종하는 것 같다.</label></div>
+                    <div class="checklist-item"><label><input type="checkbox"> 감정 표현이 줄어들고 의욕이 현저히 떨어졌다.</label></div>
+                    <div class="checklist-item"><label><input type="checkbox"> 대화의 맥락을 파악하기 어렵고 횡설수설한다.</label></div>
+                </div>
+                <button onclick="checkResult()" class="btn-primary" style="margin-top: 20px; width: 100%;">결과 확인</button>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <div class="card" data-aos="fade-left">
+                <h3 style="margin-top:0; color: var(--primary); margin-bottom: 15px;">🏥 내 주변 정신과 찾기</h3>
+                
+                <div id="map" class="map-container"></div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <input type="text" id="locationInput" placeholder="예: 강남구 정신과" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; outline: none;">
+                    <button onclick="searchHospital()" class="btn-primary" style="padding: 10px 15px; white-space: nowrap;">검색</button>
+                </div>
+                <p style="font-size: 0.8rem; color: #999; margin-top: 10px; text-align: center;">
+                    * 검색 버튼을 누르면 구글 지도로 연결됩니다.
+                </p>
+            </div>
+
+            <div class="card" data-aos="fade-left" data-aos-delay="100">
+                <h3>📞 도움 요청하기</h3>
+                <div class="contact-list">
+                    <a href="tel:1577-0199">🚨 정신건강 위기상담전화 (1577-0199)</a>
+                    <a href="tel:1393">🚨 자살예방 상담전화 (1393)</a>
+                    <a href="tel:129">🚨 보건복지상담센터 (129)</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>지역사회 자원</h3>
+                <ul style="padding-left: 20px; line-height: 2;">
+                    <li><a href="http://gnccil.ipdisk.co.kr:8000/" target="_blank">경남정신장애인자립생활센터</a></li>
+                    <li><a href="http://www.kmdpcil.com/" target="_blank">한국정신장애인자립생활지원센터</a></li>
+                    <li><a href="https://baragi25.modoo.at/" target="_blank">부산정신장애인자립생활센터</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeResult()">×</span>
+            <h3 style="color: var(--primary);">진단 결과</h3>
+            <p id="resultText"></p>
+        </div>
+    </div>
+
+    <script>
+        // 지도 초기화 (서울 시청 기준)
+        var map = L.map('map').setView([37.5665, 126.9780], 13);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+        L.marker([37.5665, 126.9780]).addTo(map).bindPopup('서울 시청 (예시 위치)').openPopup();
+
+        function searchHospital() {
+            var keyword = document.getElementById('locationInput').value;
+            if (!keyword) {
+                alert("지역명을 입력해주세요.");
+                return;
+            }
+            // 구글 지도 검색으로 이동
+            window.open('https://www.google.com/maps/search/' + keyword + '+정신건강의학과', '_blank');
+        }
+
+        function checkResult() {
+            const checked = document.querySelectorAll('#checklist input:checked').length;
+            const modal = document.getElementById('resultModal');
+            const text = document.getElementById('resultText');
+            
+            if(checked >= 3) {
+                text.innerHTML = "증상이 의심됩니다.<br>전문의와의 상담을 권장드립니다.";
+            } else if (checked >= 1) {
+                text.innerHTML = "주의가 필요합니다.<br>지속적인 관찰이 필요합니다.";
+            } else {
+                text.innerHTML = "현재 양호한 상태입니다.";
+            }
+            modal.style.display = 'flex';
+        }
+        function closeResult() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+    </script>
+</div>
+</html>

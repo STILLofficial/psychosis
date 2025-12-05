@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<div layout:fragment="content">
+    <h2 style="text-align: center; color: var(--primary); margin-bottom: 50px;" data-aos="fade-down">나의 정신병 일지</h2>
+    
+    <div style="display: flex; gap: 50px; flex-wrap: wrap;">
+        
+        <div style="flex: 1; min-width: 300px;" data-aos="fade-up" data-aos-delay="100">
+            <h3 style="color: var(--primary); margin-bottom: 30px; text-align: center; border-bottom: 2px solid var(--secondary); padding-bottom: 10px;">나(주은)의 이야기</h3>
+            
+            <div class="timeline-section">
+                <div th:each="item : ${jueunList}" class="timeline-item" data-aos="fade-right">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year" th:text="${item.title}"></div>
+                        <p th:text="${item.content}" style="margin: 0; color: #555; white-space: pre-wrap;"></p>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(jueunList)}" style="padding: 20px; color: #999;">기록이 없습니다.</div>
+            </div>
+        </div>
+
+        <div style="flex: 1; min-width: 300px;" data-aos="fade-up" data-aos-delay="200">
+            <h3 style="color: var(--primary); margin-bottom: 30px; text-align: center; border-bottom: 2px solid var(--secondary); padding-bottom: 10px;">엄마(순경)의 이야기</h3>
+            
+            <div class="timeline-section">
+                <div th:each="item : ${momList}" class="timeline-item" data-aos="fade-left">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year" th:text="${item.title}"></div>
+                        <p th:text="${item.content}" style="margin: 0; color: #555; white-space: pre-wrap;"></p>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(momList)}" style="padding: 20px; color: #999;">기록이 없습니다.</div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

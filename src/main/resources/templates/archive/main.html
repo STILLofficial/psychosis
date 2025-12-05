@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<div layout:fragment="content">
+    <h2 style="text-align: center; color: var(--primary); margin-top: 40px;" data-aos="zoom-in">아카이빙</h2>
+
+    <div class="card" style="margin: 40px 0; padding: 50px 20px; text-align: center;" data-aos="fade-up">
+        <h3 style="margin-bottom: 30px;">감정의 흐름</h3>
+        <div style="position: relative; height: 250px; background: rgba(89,58,40,0.03); border-radius: 12px; max-width: 800px; margin: 0 auto;">
+            <svg style="width:100%; height:100%; position:absolute; top:0; left:0;">
+                <path d="M0,125 C200,50 600,200 1000,125" fill="none" stroke="#A67A60" stroke-width="2" stroke-dasharray="5,5" />
+            </svg>
+            <div th:each="item, stat : ${timelines}" 
+                    th:style="'position: absolute; width: 20px; height: 20px; background: var(--primary); border-radius: 50%; cursor: pointer; transition: transform 0.2s; top: ' + ${50 + (stat.index % 2 == 0 ? -30 : 30)} + '%; left: ' + ${10 + (stat.index * 15)} + '%;'"
+                    th:onclick="openModal([[ ${item.title} ]], [[ ${item.content} ]])">
+            </div>
+        </div>
+    </div>
+
+    <h3 style="margin-top: 50px; color: var(--primary);" data-aos="fade-right">기록 갤러리</h3>
+    <div class="card-grid">
+        <div th:each="img : ${galleries}" class="card" style="padding: 10px;" data-aos="zoom-in">
+            <div style="height: 200px; background: #eee; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                <img th:if="${img.image}" th:src="@{'data:image/jpeg;base64,'+${img.image}}" style="width: 100%; height: 100%; object-fit: cover;">
+                <span th:unless="${img.image}" style="color: #ccc;">No Image</span>
+            </div>
+            <h4 th:text="${img.title}"></h4>
+            <p th:text="${img.content}" style="font-size: 0.9rem; color: #666;"></p>
+        </div>
+    </div>
+
+    <h3 style="margin-top: 50px; color: var(--primary);" data-aos="fade-right">영상</h3>
+    <div class="card-grid">
+            <div th:each="vid : ${videos}" class="card" data-aos="fade-up">
+            <h4 th:text="${vid.title}"></h4>
+            <p th:text="${vid.content}"></p>
+        </div>
+    </div>
+
+    <div id="archiveModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">×</span>
+            <h3 id="modalTitle" style="color: var(--primary); margin-bottom: 20px;"></h3>
+            <p id="modalContent" style="white-space: pre-wrap; line-height: 1.8;"></p>
+        </div>
+    </div>
+
+    <script>
+        function openModal(title, content) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalContent').innerText = content;
+            document.getElementById('archiveModal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('archiveModal').style.display = 'none'; }
+    </script>
+</div>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<div layout:fragment="content">
+    <div style="max-width: 750px; margin: 0 auto; padding: 40px 20px 80px;">
+        
+        <div style="text-align: center; margin-bottom: 70px;" data-aos="fade-in">
+            <h2 style="color: var(--primary); font-size: 2.3rem; margin: 0 0 25px 0; font-weight: normal; line-height: 1.4;">
+                오늘, 당신의 이야기
+            </h2>
+            <p style="color: var(--text-mute); font-size: 1.1rem; line-height: 1.9;">
+                무엇이든 좋습니다. 힘들었던 일도, 기쁜 일도.<br>
+                당신의 감정은 소중합니다.
+            </p>
+        </div>
+
+        <form th:action="@{/your-diary/save}" method="post" enctype="multipart/form-data">
+            
+            <div class="write-section" data-aos="fade-up" data-aos-delay="100">
+                <div class="section-title">
+                    <span class="title-icon">💭</span>
+                    <span class="title-text">오늘의 감정</span>
+                </div>
+                <select name="category" class="emotion-select-modern" required>
+                    <option value="">어떤 감정이 드셨나요?</option>
+                    <option value="분노">😤 분노 - 화가 났어요</option>
+                    <option value="슬픔">😢 슬픔 - 마음이 아파요</option>
+                    <option value="불안">😰 불안 - 두렵고 걱정돼요</option>
+                    <option value="우울">😔 우울 - 모든 게 무거워요</option>
+                    <option value="공황">😱 공황 - 숨이 막혀요</option>
+                    <option value="기쁨">😊 기쁨 - 행복해요</option>
+                    <option value="평온">😌 평온 - 마음이 편안해요</option>
+                    <option value="감사">🙏 감사 - 고마운 마음이에요</option>
+                    <option value="희망">✨ 희망 - 기대돼요</option>
+                </select>
+            </div>
+
+            <div class="write-section" data-aos="fade-up" data-aos-delay="200">
+                <div class="section-title">
+                    <span class="title-icon">✍️</span>
+                    <span class="title-text">당신의 이야기</span>
+                </div>
+                <textarea name="content" class="story-input" rows="15" placeholder="오늘 무슨 일이 있었나요?
+
+어떤 생각이 들었나요?
+
+어떤 감정을 느꼈나요?
+
+천천히, 편하게 적어주세요.
+아무도 당신을 판단하지 않습니다." required></textarea>
+                <div class="char-count">마음껏 적어보세요</div>
+            </div>
+
+            <div class="write-section" data-aos="fade-up" data-aos-delay="300">
+                <div class="section-title">
+                    <span class="title-icon">🎵</span>
+                    <span class="title-text">위로가 되는 음악 <span style="color: var(--text-mute); font-size: 0.9rem; font-weight: normal;">(선택)</span></span>
+                </div>
+                <input type="url" name="youtubeLink" class="link-input" placeholder="https://youtube.com/... (유튜브 링크)">
+                <p style="color: var(--text-mute); font-size: 0.95rem; margin-top: 12px; margin-bottom: 0;">오늘의 기분을 담은 노래가 있나요?</p>
+            </div>
+
+            <div class="write-section" data-aos="fade-up" data-aos-delay="400">
+                <div class="section-title">
+                    <span class="title-icon">📸</span>
+                    <span class="title-text">사진 <span style="color: var(--text-mute); font-size: 0.9rem; font-weight: normal;">(선택)</span></span>
+                </div>
+                <div class="image-upload-area">
+                    <input type="file" name="imageFile" id="imageFile" accept="image/*" onchange="handleImageUpload(event)" style="display: none;">
+                    <label for="imageFile" id="uploadLabel" class="upload-label">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">사진 첨부하기</div>
+                        <div class="upload-hint">이미지를 클릭하거나 드래그하세요</div>
+                    </label>
+                    <div id="imagePreviewContainer" class="image-preview-container"></div>
+                </div>
+            </div>
+
+            <div class="write-section" data-aos="fade-up" data-aos-delay="500">
+                <div class="section-title">
+                    <span class="title-icon">✏️</span>
+                    <span class="title-text">닉네임 <span style="color: var(--text-mute); font-size: 0.9rem; font-weight: normal;">(선택)</span></span>
+                </div>
+                <input type="text" name="nickname" class="nickname-input-modern" placeholder="익명" maxlength="20">
+                <p style="color: var(--text-mute); font-size: 0.95rem; margin-top: 12px; margin-bottom: 0;">비워두시면 '익명'으로 표시됩니다</p>
+            </div>
+
+            <div class="button-group" data-aos="fade-up" data-aos-delay="600">
+                <button type="submit" class="submit-btn">
+                    <span>이야기 남기기</span>
+                    <span style="margin-left: 10px;">✨</span>
+                </button>
+                <a href="/your-diary" class="cancel-btn">돌아가기</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('imagePreviewContainer');
+            const label = document.getElementById('uploadLabel');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `
+                        <div style="position: relative;">
+                            <img src="${e.target.result}" style="width: 100%; height: auto; border-radius: 16px; display: block;">
+                            <button type="button" onclick="removeImage()" style="position: absolute; top: 20px; right: 20px; width: 45px; height: 45px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); color: white; border: none; border-radius: 50%; font-size: 1.3rem; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">×</button>
+                        </div>
+                    `;
+                    preview.style.display = 'block';
+                    label.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('imageFile').value = '';
+            document.getElementById('imagePreviewContainer').innerHTML = '';
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+            document.getElementById('uploadLabel').style.display = 'flex';
+        }
+    </script>
+</div>
+</html>

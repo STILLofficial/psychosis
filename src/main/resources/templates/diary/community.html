@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<div layout:fragment="content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px; margin-bottom: 20px;" data-aos="fade-down">
+        <div>
+            <h2 style="color: var(--primary); margin: 0;">당신의 정신병 일지</h2>
+            <p style="color: var(--text-mute); margin-top: 5px;">서로의 아픔을 나누고 위로하는 공간</p>
+        </div>
+        <a href="/your-diary/write" class="btn-primary">글쓰기</a>
+    </div>
+
+    <div class="card-grid">
+        <a th:each="diary, stat : ${diaries}" th:href="@{/your-diary/{id}(id=${diary.id})}" class="card" 
+            style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%;"
+            data-aos="fade-up" th:attr="data-aos-delay=${stat.index * 100}">
+            <div th:if="${diary.image}" style="height: 150px; overflow: hidden; border-radius: 8px; margin-bottom: 15px;">
+                <img th:src="@{'data:image/jpeg;base64,'+${diary.image}}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="flex: 1;">
+                <small th:text="${#temporals.format(diary.createdAt, 'yyyy-MM-dd')}" style="color: var(--secondary);"></small>
+                <p th:text="${#strings.abbreviate(diary.content, 50)}" style="margin: 10px 0; font-size: 1rem; line-height: 1.5;"></p>
+            </div>
+            <div style="border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px; display: flex; justify-content: space-between; color: #888; font-size: 0.9rem;">
+                <span>💬 <span th:text="${diary.comments.size()}">0</span></span>
+                <span>❤️ <span th:text="${diary.likeCount}">0</span></span>
+            </div>
+        </a>
+    </div>
+</div>
+</html>

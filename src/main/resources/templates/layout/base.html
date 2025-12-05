@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#593A28">
+    <title>We Are Psychopaths</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="manifest" href="/manifest.json">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        (function() {
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.classList.add('light-mode');
+                document.body && document.body.classList.add('light-mode');
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+    <ul class="mobile-menu" id="mobileMenu">
+        <li><a href="/movie" onclick="closeMenu()">영화</a></li>
+        <li><a href="/my-diary" onclick="closeMenu()">나의 정신병 일지</a></li>
+        <li><a href="/your-diary" onclick="closeMenu()">당신의 정신병 일지</a></li>
+        <li><a href="/recovery" onclick="closeMenu()">회복 일지</a></li>
+        <li><a href="/archive" onclick="closeMenu()">아카이빙</a></li>
+    </ul>
+
+    <div class="container">
+        <nav data-aos="fade-down">
+            <a href="/" class="logo">We Are Psychopaths</a>
+            <div class="nav-right">
+                <ul class="desktop-menu">
+                    <li><a href="/movie">영화</a></li>
+                    <li><a href="/my-diary">나의 정신병 일지</a></li>
+                    <li><a href="/your-diary">당신의 정신병 일지</a></li>
+                    <li><a href="/recovery">회복 일지</a></li>
+                    <li><a href="/archive">아카이빙</a></li>
+                </ul>
+                <button class="theme-toggle" onclick="toggleTheme()" title="테마 변경">🌙</button>
+                <div class="mobile-menu-btn" onclick="toggleMenu()">☰</div>
+            </div>
+        </nav>
+        
+        <main layout:fragment="content"></main>
+
+        <footer style="text-align: center; padding: 60px 0; border-top: 1px solid rgba(217, 217, 217, 0.1); margin-top: 60px; color: #999;" data-aos="fade-up">
+            <p>2025 부산 영상위원회 장편 다큐멘터리 기획 개발 지원작</p>
+            <p>이메일: we.are.psychopath2025@gmail.com</p>
+            <br>
+            <a href="/admin/dashboard" title="관리자 패널" style="opacity: 0.3; font-size: 1.2rem;">🔐</a>
+        </footer>
+    </div>
+
+    <div id="pwaToast" class="pwa-notification">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size: 24px;">📲</span>
+            <div>
+                <strong style="color:var(--primary); display:block;">앱으로 설치하기</strong>
+                <span style="font-size:0.8rem; color:#666;" id="pwaText">홈 화면에 추가하여 편리하게 이용하세요.</span>
+            </div>
+        </div>
+        <button onclick="handleInstall()" class="btn-primary" style="padding: 8px 15px; font-size: 0.8rem;">설치</button>
+        <span onclick="closeToast()" style="font-size:1.2rem; color:#999; margin-left:10px; cursor:pointer;">×</span>
+    </div>
+
+    <div class="chat-widget">
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header"><span>마음 상담사</span><span style="cursor:pointer;" onclick="toggleChat()">✕</span></div>
+            <div class="chat-body" id="chatBody"><div class="chat-msg bot">안녕하세요. 마음이 힘드신가요? 편하게 이야기해 주세요.</div></div>
+            <div class="chat-input"><input type="text" id="chatInput" placeholder="입력..." onkeypress="handleEnter(event)"><button onclick="sendMessage()">전송</button></div>
+        </div>
+        <div class="chat-btn" onclick="toggleChat()">💬</div>
+    </div>
+
+    <div class="asmr-widget">
+        <div class="asmr-controls" id="asmrControls">
+            <div class="asmr-option" onclick="playSound('rain')"><span>☔️</span> 빗소리</div>
+            <div class="asmr-option" onclick="playSound('fire')"><span>🔥</span> 모닥불</div>
+            <div class="asmr-option" onclick="stopSound()"><span>🔇</span> 끄기</div>
+        </div>
+        <div class="asmr-btn" onclick="toggleAsmr()">🎧</div>
+    </div>
+
+    <audio id="audio-rain" loop src="/audio/rain.mp3"></audio>
+    <audio id="audio-fire" loop src="/audio/fire.mp3"></audio>
+
+    <script>
+        AOS.init({ duration: 800, once: true });
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.querySelector('.theme-toggle');
+            body.classList.toggle('light-mode');
+            const isLight = body.classList.contains('light-mode');
+            btn.textContent = isLight ? '☀️' : '🌙';
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        }
+
+        (function() {
+            const saved = localStorage.getItem('theme');
+            const btn = document.querySelector('.theme-toggle');
+            if (saved === 'light') {
+                document.body.classList.add('light-mode');
+                if (btn) btn.textContent = '☀️';
+            }
+        })();
+
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('menuOverlay');
+            menu.classList.toggle('active');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = menu.classList.contains('active') ? 'hidden' : '';
+        }
+
+        function closeMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('menuOverlay');
+            menu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function toggleChat() { 
+            const win = document.getElementById('chatWindow'); 
+            win.style.display = (win.style.display === 'flex') ? 'none' : 'flex'; 
+        }
+        
+        function handleEnter(e) { 
+            if (e.key === 'Enter') sendMessage(); 
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const body = document.getElementById('chatBody');
+            const text = input.value.trim();
+            if(!text) return;
+            body.innerHTML += `<div class="chat-msg user">${text}</div>`;
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+            try {
+                const res = await fetch('/api/chat/talk', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: text})
+                });
+                const data = await res.json();
+                body.innerHTML += `<div class="chat-msg bot">${data.reply}</div>`;
+            } catch (err) {
+                body.innerHTML += `<div class="chat-msg bot">잠시 연결이 원활하지 않네요.</div>`;
+            }
+            body.scrollTop = body.scrollHeight;
+        }
+
+        let currentAudio = null;
+        function toggleAsmr() {
+            const controls = document.getElementById('asmrControls');
+            controls.style.display = (controls.style.display === 'block') ? 'none' : 'block';
+        }
+        
+        function playSound(type) {
+            stopSound();
+            currentAudio = document.getElementById('audio-' + type);
+            if(currentAudio) {
+                currentAudio.volume = 0.8;
+                currentAudio.play().catch(e => console.log("Audio prevented:", e));
+            }
+            document.querySelector('.asmr-btn').classList.add('active');
+            toggleAsmr();
+        }
+
+        function stopSound() {
+            if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+            document.querySelector('.asmr-btn').classList.remove('active');
+        }
+
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+        
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (window.innerWidth < 768) {
+                setTimeout(() => { document.getElementById('pwaToast').style.display = 'flex'; }, 2000);
+            }
+        });
+
+        function handleInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((r) => {
+                    if (r.outcome === 'accepted') document.getElementById('pwaToast').style.display = 'none';
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        function closeToast() { document.getElementById('pwaToast').style.display = 'none'; }
+    </script>
+</body>
+</html>
