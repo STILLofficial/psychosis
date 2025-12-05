@@ -30,6 +30,8 @@ admin:
   password: ${ADMIN_PASSWORD:changeme}
 
 server:
+  port: 8080
+  address: 0.0.0.0
   tomcat:
     remoteip:
       protocol-header: x-forwarded-proto
