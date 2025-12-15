@@ -1,56 +1,392 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head>
+    <style>
+        .archive-hero {
+            text-align: center;
+            padding: 60px 0;
+            margin-bottom: 50px;
+            border-bottom: 1px solid rgba(166,122,96,0.2);
+        }
+        .archive-hero h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin: 0 0 15px 0;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+        .archive-hero p {
+            color: var(--text-mute);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 60px 0 30px 0;
+            color: var(--primary);
+        }
+        .section-title .icon {
+            font-size: 1.8rem;
+        }
+        .section-title h2 {
+            font-size: 1.5rem;
+            font-weight: normal;
+            margin: 0;
+        }
+        .section-title .count {
+            background: var(--secondary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        .video-card {
+            background: var(--bg-surface);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(166,122,96,0.2);
+            transition: all 0.3s;
+        }
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-color: var(--secondary);
+        }
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+            cursor: pointer;
+        }
+        .video-thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .video-thumbnail .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: rgba(166,122,96,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            transition: all 0.3s;
+        }
+        .video-card:hover .play-btn {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: var(--secondary);
+        }
+        .video-info {
+            padding: 20px;
+        }
+        .video-title {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .video-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .video-link:hover {
+            color: var(--primary);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .gallery-card {
+            background: var(--bg-surface);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(166,122,96,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .gallery-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-color: var(--secondary);
+        }
+        .gallery-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: rgba(0,0,0,0.1);
+        }
+        .gallery-info {
+            padding: 20px;
+        }
+        .gallery-title {
+            color: var(--primary);
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+        .gallery-desc {
+            color: var(--text-mute);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .empty-section {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-mute);
+            background: var(--bg-surface);
+            border-radius: 16px;
+            border: 1px dashed rgba(166,122,96,0.3);
+        }
+        .empty-section .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .video-modal.active {
+            display: flex;
+        }
+        .video-modal-content {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+        }
+        .video-modal-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .video-modal-close:hover {
+            color: var(--secondary);
+        }
+        .video-embed {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .video-embed iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .image-modal.active {
+            display: flex;
+        }
+        .image-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 12px;
+        }
+        .image-modal-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .image-modal-close:hover {
+            color: var(--secondary);
+        }
+
+        @media (max-width: 768px) {
+            .archive-hero h1 { font-size: 1.8rem; }
+            .video-grid, .gallery-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
 <div layout:fragment="content">
-    <h2 style="text-align: center; color: var(--primary); margin-top: 40px;" data-aos="zoom-in">아카이빙</h2>
+    <div class="archive-hero" data-aos="fade-down">
+        <h1>아카이빙</h1>
+        <p>다큐멘터리 제작 과정의 기록들</p>
+    </div>
 
-    <div class="card" style="margin: 40px 0; padding: 50px 20px; text-align: center;" data-aos="fade-up">
-        <h3 style="margin-bottom: 30px;">감정의 흐름</h3>
-        <div style="position: relative; height: 250px; background: rgba(89,58,40,0.03); border-radius: 12px; max-width: 800px; margin: 0 auto;">
-            <svg style="width:100%; height:100%; position:absolute; top:0; left:0;">
-                <path d="M0,125 C200,50 600,200 1000,125" fill="none" stroke="#A67A60" stroke-width="2" stroke-dasharray="5,5" />
-            </svg>
-            <div th:each="item, stat : ${timelines}" 
-                    th:style="'position: absolute; width: 20px; height: 20px; background: var(--primary); border-radius: 50%; cursor: pointer; transition: transform 0.2s; top: ' + ${50 + (stat.index % 2 == 0 ? -30 : 30)} + '%; left: ' + ${10 + (stat.index * 15)} + '%;'"
-                    th:onclick="openModal([[ ${item.title} ]], [[ ${item.content} ]])">
+    <div class="section-title" data-aos="fade-right">
+        <span class="icon">🎬</span>
+        <h2>영상</h2>
+        <span class="count" th:text="${videos != null} ? ${#lists.size(videos)} + '개' : '0개'">0개</span>
+    </div>
+
+    <div th:if="${videos == null || #lists.isEmpty(videos)}" class="empty-section" data-aos="fade-up">
+        <div class="icon">🎬</div>
+        <p>아직 등록된 영상이 없습니다</p>
+    </div>
+
+    <div th:if="${videos != null && !#lists.isEmpty(videos)}" class="video-grid">
+        <div th:each="vid : ${videos}" class="video-card" data-aos="fade-up"
+             th:data-url="${vid.videoUrl}"
+             th:data-title="${vid.title}">
+            <div class="video-thumbnail" onclick="openVideoFromCard(this)">
+                <img th:src="'https://img.youtube.com/vi/' + ${#strings.substringAfter(vid.videoUrl, 'v=')} + '/maxresdefault.jpg'"
+                     onerror="this.src='https://img.youtube.com/vi/' + this.closest('.video-card').dataset.url.split('v=')[1]?.split('&')[0] + '/hqdefault.jpg'">
+                <div class="play-btn">▶</div>
+            </div>
+            <div class="video-info">
+                <div class="video-title" th:text="${vid.title}">영상 제목</div>
+                <a class="video-link" th:href="${vid.videoUrl}" target="_blank">
+                    <span>YouTube에서 보기</span>
+                    <span>↗</span>
+                </a>
             </div>
         </div>
     </div>
 
-    <h3 style="margin-top: 50px; color: var(--primary);" data-aos="fade-right">기록 갤러리</h3>
-    <div class="card-grid">
-        <div th:each="img : ${galleries}" class="card" style="padding: 10px;" data-aos="zoom-in">
-            <div style="height: 200px; background: #eee; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                <img th:if="${img.image}" th:src="@{'data:image/jpeg;base64,'+${img.image}}" style="width: 100%; height: 100%; object-fit: cover;">
-                <span th:unless="${img.image}" style="color: #ccc;">No Image</span>
+    <div class="section-title" data-aos="fade-right">
+        <span class="icon">🖼️</span>
+        <h2>기록 갤러리</h2>
+        <span class="count" th:text="${galleries != null} ? ${#lists.size(galleries)} + '개' : '0개'">0개</span>
+    </div>
+
+    <div th:if="${galleries == null || #lists.isEmpty(galleries)}" class="empty-section" data-aos="fade-up">
+        <div class="icon">🖼️</div>
+        <p>아직 등록된 사진이 없습니다</p>
+    </div>
+
+    <div th:if="${galleries != null && !#lists.isEmpty(galleries)}" class="gallery-grid">
+        <div th:each="img : ${galleries}" class="gallery-card" data-aos="fade-up"
+             th:data-image="${img.imageUrl}"
+             th:data-title="${img.title}"
+             onclick="openImage(this)">
+            <img class="gallery-image" 
+                 th:if="${img.imageUrl}"
+                 th:src="@{'data:image/jpeg;base64,'+${img.imageUrl}}">
+            <div th:unless="${img.imageUrl}" class="gallery-image" style="display: flex; align-items: center; justify-content: center; color: var(--text-mute);">
+                No Image
             </div>
-            <h4 th:text="${img.title}"></h4>
-            <p th:text="${img.content}" style="font-size: 0.9rem; color: #666;"></p>
+            <div class="gallery-info">
+                <div class="gallery-title" th:text="${img.title}">제목</div>
+                <div class="gallery-desc" th:if="${img.content}" th:text="${#strings.abbreviate(img.content, 60)}">설명</div>
+            </div>
         </div>
     </div>
 
-    <h3 style="margin-top: 50px; color: var(--primary);" data-aos="fade-right">영상</h3>
-    <div class="card-grid">
-            <div th:each="vid : ${videos}" class="card" data-aos="fade-up">
-            <h4 th:text="${vid.title}"></h4>
-            <p th:text="${vid.content}"></p>
+    <div class="video-modal" id="videoModal" onclick="closeVideoModal(event)">
+        <div class="video-modal-content" onclick="event.stopPropagation()">
+            <span class="video-modal-close" onclick="closeVideoModal()">&times;</span>
+            <div class="video-embed">
+                <iframe id="videoFrame" src="" allowfullscreen></iframe>
+            </div>
         </div>
     </div>
 
-    <div id="archiveModal" class="modal-overlay">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeModal()">×</span>
-            <h3 id="modalTitle" style="color: var(--primary); margin-bottom: 20px;"></h3>
-            <p id="modalContent" style="white-space: pre-wrap; line-height: 1.8;"></p>
-        </div>
+    <div class="image-modal" id="imageModal" onclick="closeImageModal()">
+        <span class="image-modal-close">&times;</span>
+        <img id="modalImage" src="">
     </div>
 
     <script>
-        function openModal(title, content) {
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalContent').innerText = content;
-            document.getElementById('archiveModal').style.display = 'flex';
+        function getYoutubeId(url) {
+            if (!url) return null;
+            var match = url.match(/[?&]v=([^&]+)/);
+            if (match) return match[1];
+            match = url.match(/youtu\.be\/([^?]+)/);
+            if (match) return match[1];
+            return null;
         }
-        function closeModal() { document.getElementById('archiveModal').style.display = 'none'; }
+
+        function openVideoFromCard(el) {
+            var card = el.closest('.video-card');
+            var url = card.dataset.url;
+            var videoId = getYoutubeId(url);
+            if (videoId) {
+                document.getElementById('videoFrame').src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
+                document.getElementById('videoModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeVideoModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('videoFrame').src = '';
+            document.getElementById('videoModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function openImage(el) {
+            var imageData = el.dataset.image;
+            if (imageData) {
+                document.getElementById('modalImage').src = 'data:image/jpeg;base64,' + imageData;
+                document.getElementById('imageModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeVideoModal();
+                closeImageModal();
+            }
+        });
     </script>
 </div>
 </html>
