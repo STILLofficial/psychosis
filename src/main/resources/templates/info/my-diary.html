@@ -83,7 +83,7 @@
     <div class="person-filter" data-aos="fade-up">
         <div class="filter-btn active" data-filter="all">전체 보기</div>
         <div class="filter-btn" data-filter="JUEUN"><span class="filter-dot jueun"></span>주은</div>
-        <div class="filter-btn" data-filter="MOM"><span class="filter-dot mom"></span>순경</div>
+        <div class="filter-btn" data-filter="MOM"><span class="filter-dot mom"></span>엄마</div>
     </div>
 
     <div th:if="${#lists.isEmpty(timelines)}" class="empty-state" data-aos="fade-up">
@@ -105,7 +105,7 @@
             
             <div class="timeline-content">
                 <span class="content-badge" th:classappend="${item.person == 'JUEUN'} ? 'badge-jueun' : 'badge-mom'"
-                      th:text="${item.person == 'JUEUN'} ? '주은' : '순경'">인물</span>
+                      th:text="${item.person == 'JUEUN'} ? '주은' : '엄마'">인물</span>
                 <div class="content-year" th:text="${#temporals.format(item.date, 'yyyy')}">2025</div>
                 <div class="content-title" th:text="${item.title}">제목</div>
                 <div class="content-date" th:text="${#temporals.format(item.date, 'yyyy.MM.dd')}">날짜</div>
