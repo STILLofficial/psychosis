@@ -28,20 +28,201 @@
             margin: 60px 0 30px 0;
             color: var(--primary);
         }
-        .section-title .icon {
-            font-size: 1.8rem;
-        }
-        .section-title h2 {
-            font-size: 1.5rem;
-            font-weight: normal;
-            margin: 0;
-        }
+        .section-title .icon { font-size: 1.8rem; }
+        .section-title h2 { font-size: 1.5rem; font-weight: normal; margin: 0; }
         .section-title .count {
             background: var(--secondary);
             color: white;
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 0.85rem;
+        }
+
+        .emotion-flow {
+            background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(166,122,96,0.2) 100%);
+            border-radius: 24px;
+            padding: 50px 30px;
+            margin-bottom: 60px;
+            border: 1px solid rgba(166,122,96,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .emotion-flow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(166,122,96,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 50%, rgba(166,122,96,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .emotion-flow-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        .emotion-flow-header h2 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin: 0 0 10px 0;
+            font-weight: normal;
+        }
+        .emotion-flow-header p {
+            color: var(--text-mute);
+            font-size: 0.95rem;
+        }
+
+        .flow-track {
+            position: relative;
+            padding: 60px 0;
+            overflow-x: auto;
+            overflow-y: visible;
+            -webkit-overflow-scrolling: touch;
+        }
+        .flow-track::-webkit-scrollbar { height: 6px; }
+        .flow-track::-webkit-scrollbar-track { background: rgba(166,122,96,0.1); border-radius: 3px; }
+        .flow-track::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 3px; }
+
+        .flow-line {
+            position: relative;
+            display: flex;
+            align-items: center;
+            min-width: max-content;
+            padding: 0 40px;
+        }
+        .flow-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--secondary), var(--secondary), transparent);
+            transform: translateY(-50%);
+            z-index: 0;
+        }
+
+        .flow-point {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 50px;
+            cursor: pointer;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+        .flow-point:hover { transform: scale(1.1); }
+
+        .flow-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--secondary);
+            border: 4px solid var(--bg-main);
+            box-shadow: 0 0 20px rgba(166,122,96,0.5);
+            transition: all 0.3s;
+            position: relative;
+        }
+        .flow-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(166,122,96,0.2);
+            animation: pulse 2s infinite;
+        }
+        .flow-point:hover .flow-dot {
+            transform: scale(1.2);
+            box-shadow: 0 0 30px rgba(166,122,96,0.8);
+        }
+
+        .flow-point:nth-child(odd) .flow-dot { background: var(--secondary); }
+        .flow-point:nth-child(even) .flow-dot { background: #78909c; }
+
+        .flow-year {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .flow-title {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-mute);
+            max-width: 120px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+        }
+
+        .flow-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .flow-modal.active { display: flex; }
+        .flow-modal-box {
+            background: var(--bg-surface);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            border: 1px solid rgba(166,122,96,0.3);
+            animation: modalIn 0.3s ease;
+        }
+        .flow-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-mute);
+            transition: 0.3s;
+        }
+        .flow-modal-close:hover { color: var(--primary); }
+        .flow-modal-year {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        .flow-modal-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .flow-modal-content {
+            color: var(--text-body);
+            line-height: 1.9;
+            white-space: pre-line;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
         .video-grid {
@@ -65,8 +246,9 @@
             position: relative;
             width: 100%;
             padding-top: 56.25%;
-            background: #000;
+            background: #1a1a1a;
             cursor: pointer;
+            overflow: hidden;
         }
         .video-thumbnail img {
             position: absolute;
@@ -75,6 +257,10 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .video-card:hover .video-thumbnail img {
+            transform: scale(1.05);
         }
         .video-thumbnail .play-btn {
             position: absolute;
@@ -88,22 +274,21 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
+            font-size: 1.5rem;
             color: white;
             transition: all 0.3s;
+            backdrop-filter: blur(5px);
         }
         .video-card:hover .play-btn {
             transform: translate(-50%, -50%) scale(1.1);
             background: var(--secondary);
         }
-        .video-info {
-            padding: 20px;
-        }
+        .video-info { padding: 20px; }
         .video-title {
             color: var(--primary);
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-            line-height: 1.4;
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            line-height: 1.5;
         }
         .video-link {
             display: inline-flex;
@@ -113,9 +298,7 @@
             font-size: 0.9rem;
             transition: 0.3s;
         }
-        .video-link:hover {
-            color: var(--primary);
-        }
+        .video-link:hover { color: var(--primary); }
 
         .gallery-grid {
             display: grid;
@@ -141,19 +324,9 @@
             object-fit: cover;
             background: rgba(0,0,0,0.1);
         }
-        .gallery-info {
-            padding: 20px;
-        }
-        .gallery-title {
-            color: var(--primary);
-            font-size: 1.05rem;
-            margin-bottom: 8px;
-        }
-        .gallery-desc {
-            color: var(--text-mute);
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
+        .gallery-info { padding: 20px; }
+        .gallery-title { color: var(--primary); font-size: 1.05rem; margin-bottom: 8px; }
+        .gallery-desc { color: var(--text-mute); font-size: 0.9rem; line-height: 1.5; }
 
         .empty-section {
             text-align: center;
@@ -163,11 +336,7 @@
             border-radius: 16px;
             border: 1px dashed rgba(166,122,96,0.3);
         }
-        .empty-section .icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            opacity: 0.5;
-        }
+        .empty-section .icon { font-size: 3rem; margin-bottom: 15px; opacity: 0.5; }
 
         .video-modal {
             display: none;
@@ -182,9 +351,7 @@
             align-items: center;
             padding: 20px;
         }
-        .video-modal.active {
-            display: flex;
-        }
+        .video-modal.active { display: flex; }
         .video-modal-content {
             width: 100%;
             max-width: 900px;
@@ -199,9 +366,7 @@
             cursor: pointer;
             transition: 0.3s;
         }
-        .video-modal-close:hover {
-            color: var(--secondary);
-        }
+        .video-modal-close:hover { color: var(--secondary); }
         .video-embed {
             position: relative;
             width: 100%;
@@ -232,14 +397,8 @@
             align-items: center;
             padding: 20px;
         }
-        .image-modal.active {
-            display: flex;
-        }
-        .image-modal img {
-            max-width: 90%;
-            max-height: 90%;
-            border-radius: 12px;
-        }
+        .image-modal.active { display: flex; }
+        .image-modal img { max-width: 90%; max-height: 90%; border-radius: 12px; }
         .image-modal-close {
             position: absolute;
             top: 30px;
@@ -249,13 +408,13 @@
             cursor: pointer;
             transition: 0.3s;
         }
-        .image-modal-close:hover {
-            color: var(--secondary);
-        }
+        .image-modal-close:hover { color: var(--secondary); }
 
         @media (max-width: 768px) {
             .archive-hero h1 { font-size: 1.8rem; }
             .video-grid, .gallery-grid { grid-template-columns: 1fr; }
+            .emotion-flow { padding: 30px 15px; }
+            .flow-point { margin: 0 30px; }
         }
     </style>
 </head>
@@ -264,6 +423,26 @@
     <div class="archive-hero" data-aos="fade-down">
         <h1>아카이빙</h1>
         <p>다큐멘터리 제작 과정의 기록들</p>
+    </div>
+
+    <div th:if="${timelines != null && !#lists.isEmpty(timelines)}" class="emotion-flow" data-aos="fade-up">
+        <div class="emotion-flow-header">
+            <h2>✨ 감정의 흐름</h2>
+            <p>시간의 여정을 따라가며 이야기를 만나보세요</p>
+        </div>
+        <div class="flow-track">
+            <div class="flow-line">
+                <div th:each="item : ${timelines}" 
+                     class="flow-point"
+                     th:data-year="${#temporals.format(item.date, 'yyyy')}"
+                     th:data-title="${item.title}"
+                     th:data-content="${item.content}">
+                    <div class="flow-dot"></div>
+                    <div class="flow-year" th:text="${#temporals.format(item.date, 'yyyy')}">2025</div>
+                    <div class="flow-title" th:text="${item.title}">제목</div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="section-title" data-aos="fade-right">
@@ -281,9 +460,8 @@
         <div th:each="vid : ${videos}" class="video-card" data-aos="fade-up"
              th:data-url="${vid.videoUrl}"
              th:data-title="${vid.title}">
-            <div class="video-thumbnail" onclick="openVideoFromCard(this)">
-                <img th:src="'https://img.youtube.com/vi/' + ${#strings.substringAfter(vid.videoUrl, 'v=')} + '/maxresdefault.jpg'"
-                     onerror="this.src='https://img.youtube.com/vi/' + this.closest('.video-card').dataset.url.split('v=')[1]?.split('&')[0] + '/hqdefault.jpg'">
+            <div class="video-thumbnail">
+                <img class="yt-thumb" th:data-url="${vid.videoUrl}" src="" alt="thumbnail">
                 <div class="play-btn">▶</div>
             </div>
             <div class="video-info">
@@ -310,8 +488,7 @@
     <div th:if="${galleries != null && !#lists.isEmpty(galleries)}" class="gallery-grid">
         <div th:each="img : ${galleries}" class="gallery-card" data-aos="fade-up"
              th:data-image="${img.imageUrl}"
-             th:data-title="${img.title}"
-             onclick="openImage(this)">
+             th:data-title="${img.title}">
             <img class="gallery-image" 
                  th:if="${img.imageUrl}"
                  th:src="@{'data:image/jpeg;base64,'+${img.imageUrl}}">
@@ -325,17 +502,26 @@
         </div>
     </div>
 
-    <div class="video-modal" id="videoModal" onclick="closeVideoModal(event)">
-        <div class="video-modal-content" onclick="event.stopPropagation()">
-            <span class="video-modal-close" onclick="closeVideoModal()">&times;</span>
+    <div class="flow-modal" id="flowModal">
+        <div class="flow-modal-box">
+            <span class="flow-modal-close" id="flowModalClose">&times;</span>
+            <div class="flow-modal-year" id="flowYear">2025</div>
+            <div class="flow-modal-title" id="flowTitle">제목</div>
+            <div class="flow-modal-content" id="flowContent">내용</div>
+        </div>
+    </div>
+
+    <div class="video-modal" id="videoModal">
+        <div class="video-modal-content">
+            <span class="video-modal-close" id="videoModalClose">&times;</span>
             <div class="video-embed">
                 <iframe id="videoFrame" src="" allowfullscreen></iframe>
             </div>
         </div>
     </div>
 
-    <div class="image-modal" id="imageModal" onclick="closeImageModal()">
-        <span class="image-modal-close">&times;</span>
+    <div class="image-modal" id="imageModal">
+        <span class="image-modal-close" id="imageModalClose">&times;</span>
         <img id="modalImage" src="">
     </div>
 
@@ -343,49 +529,104 @@
         function getYoutubeId(url) {
             if (!url) return null;
             var match = url.match(/[?&]v=([^&]+)/);
+            if (match) return match[1].split('&')[0];
+            match = url.match(/youtu\.be\/([^?&]+)/);
             if (match) return match[1];
-            match = url.match(/youtu\.be\/([^?]+)/);
+            match = url.match(/embed\/([^?&]+)/);
             if (match) return match[1];
             return null;
         }
 
-        function openVideoFromCard(el) {
-            var card = el.closest('.video-card');
-            var url = card.dataset.url;
-            var videoId = getYoutubeId(url);
-            if (videoId) {
-                document.getElementById('videoFrame').src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
-                document.getElementById('videoModal').classList.add('active');
-                document.body.style.overflow = 'hidden';
-            }
-        }
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.yt-thumb').forEach(function(img) {
+                var url = img.dataset.url;
+                var videoId = getYoutubeId(url);
+                if (videoId) {
+                    img.src = 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg';
+                    img.onerror = function() {
+                        this.src = 'https://img.youtube.com/vi/' + videoId + '/mqdefault.jpg';
+                    };
+                }
+            });
 
-        function closeVideoModal(e) {
-            if (e && e.target !== e.currentTarget) return;
-            document.getElementById('videoFrame').src = '';
-            document.getElementById('videoModal').classList.remove('active');
-            document.body.style.overflow = '';
-        }
+            document.querySelectorAll('.video-thumbnail').forEach(function(thumb) {
+                thumb.addEventListener('click', function() {
+                    var card = this.closest('.video-card');
+                    var url = card.dataset.url;
+                    var videoId = getYoutubeId(url);
+                    if (videoId) {
+                        document.getElementById('videoFrame').src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
+                        document.getElementById('videoModal').classList.add('active');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
 
-        function openImage(el) {
-            var imageData = el.dataset.image;
-            if (imageData) {
-                document.getElementById('modalImage').src = 'data:image/jpeg;base64,' + imageData;
-                document.getElementById('imageModal').classList.add('active');
-                document.body.style.overflow = 'hidden';
-            }
-        }
+            document.getElementById('videoModalClose').addEventListener('click', function() {
+                document.getElementById('videoFrame').src = '';
+                document.getElementById('videoModal').classList.remove('active');
+                document.body.style.overflow = '';
+            });
+            document.getElementById('videoModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    document.getElementById('videoFrame').src = '';
+                    this.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
 
-        function closeImageModal() {
-            document.getElementById('imageModal').classList.remove('active');
-            document.body.style.overflow = '';
-        }
+            document.querySelectorAll('.flow-point').forEach(function(point) {
+                point.addEventListener('click', function() {
+                    document.getElementById('flowYear').innerText = this.dataset.year;
+                    document.getElementById('flowTitle').innerText = this.dataset.title;
+                    document.getElementById('flowContent').innerText = this.dataset.content;
+                    document.getElementById('flowModal').classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
 
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeVideoModal();
-                closeImageModal();
-            }
+            document.getElementById('flowModalClose').addEventListener('click', function() {
+                document.getElementById('flowModal').classList.remove('active');
+                document.body.style.overflow = '';
+            });
+            document.getElementById('flowModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+
+            document.querySelectorAll('.gallery-card').forEach(function(card) {
+                card.addEventListener('click', function() {
+                    var imageData = this.dataset.image;
+                    if (imageData) {
+                        document.getElementById('modalImage').src = 'data:image/jpeg;base64,' + imageData;
+                        document.getElementById('imageModal').classList.add('active');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
+
+            document.getElementById('imageModalClose').addEventListener('click', function() {
+                document.getElementById('imageModal').classList.remove('active');
+                document.body.style.overflow = '';
+            });
+            document.getElementById('imageModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.getElementById('videoFrame').src = '';
+                    document.getElementById('videoModal').classList.remove('active');
+                    document.getElementById('flowModal').classList.remove('active');
+                    document.getElementById('imageModal').classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
         });
     </script>
 </div>
