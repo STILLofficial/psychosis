@@ -171,11 +171,11 @@
                 <div th:if="${(galleries == null || #lists.isEmpty(galleries)) && (videos == null || #lists.isEmpty(videos))}" class="empty">등록된 자료가 없습니다</div>
                 <ul class="admin-list">
                     <li th:each="item : ${galleries}">
-                        <div class="info" style="display: flex; align-items: center; gap: 15px;"><img th:if="${item.image}" th:src="@{'data:image/jpeg;base64,'+${item.image}}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 10px;"><div><span class="tag tag-gallery">갤러리</span><span class="ttl" th:text="${item.title}">제목</span></div></div>
+                        <div class="info" style="display: flex; align-items: center; gap: 15px;"><img th:if="${item.imageUrl}" th:src="@{'data:image/jpeg;base64,'+${item.imageUrl}}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 10px;"><div><span class="tag tag-gallery">갤러리</span><span class="ttl" th:text="${item.title}">제목</span></div></div>
                         <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post"><button type="submit" class="btn-del">삭제</button></form>
                     </li>
                     <li th:each="item : ${videos}">
-                        <div class="info"><span class="tag tag-video">영상</span><span class="ttl" th:text="${item.title}">제목</span><div class="desc"><a th:href="${item.url}" target="_blank" style="color: var(--secondary);">🔗 링크</a></div></div>
+                        <div class="info"><span class="tag tag-video">영상</span><span class="ttl" th:text="${item.title}">제목</span><div class="desc"><a th:href="${item.videoUrl}" target="_blank" style="color: var(--secondary);">🔗 링크</a></div></div>
                         <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post"><button type="submit" class="btn-del">삭제</button></form>
                     </li>
                 </ul>
