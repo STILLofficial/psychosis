@@ -24,7 +24,9 @@ public class Archive {
 
     private LocalDate date;
 
+    @Column(columnDefinition = "TEXT")
     private String imageUrl;
+    
     private String videoUrl;
 
     private String person; 
