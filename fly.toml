@@ -11,8 +11,15 @@ primary_region = 'nrt'
   min_machines_running = 1
   processes = ['app']
 
+[http_service.http_options]
+  h2_backend = false
+
+[http_service.concurrency]
+  type = "requests"
+  hard_limit = 250
+  soft_limit = 200
+
 [[vm]]
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 1
-  count = 1

@@ -46,18 +46,24 @@ public class AdminController {
                               @RequestParam(required = false) String content,
                               @RequestParam(required = false) String url,
                               @RequestParam(required = false) MultipartFile file,
-                              @RequestParam(required = false) String person) throws IOException {
+                              @RequestParam(required = false) String imageBase64,
+                              @RequestParam(required = false) String person,
+                              @RequestParam(required = false) String date) throws IOException {
         
         String base64Image = null;
-        if (file != null && !file.isEmpty()) {
+        
+        if (imageBase64 != null && !imageBase64.isEmpty()) {
+            base64Image = imageBase64;
+        } else if (file != null && !file.isEmpty()) {
             base64Image = Base64.getEncoder().encodeToString(file.getBytes());
         }
 
-        LocalDate date = LocalDate.now();
+        LocalDate parsedDate = LocalDate.now();
         try {
-            // [수정] 정규표현식 백슬래시 2개로 수정 (\\d)
-            if (type.equals("TIMELINE") && title != null && title.matches("\\d{4}")) {
-                date = LocalDate.of(Integer.parseInt(title), 1, 1);
+            if (date != null && !date.isEmpty()) {
+                parsedDate = LocalDate.parse(date);
+            } else if (type.equals("TIMELINE") && title != null && title.matches("\\d{4}")) {
+                parsedDate = LocalDate.of(Integer.parseInt(title), 1, 1);
             }
         } catch (Exception e) {}
 
@@ -67,7 +73,7 @@ public class AdminController {
                 .content(content)
                 .videoUrl(url)
                 .imageUrl(base64Image)
-                .date(date)
+                .date(parsedDate)
                 .person(person)
                 .build();
         
@@ -77,12 +83,15 @@ public class AdminController {
     
     @PostMapping("/movie/info/save")
     public String saveMovieInfo(@RequestParam(required = false) MultipartFile file,
+                                @RequestParam(required = false) String imageBase64,
                                 @RequestParam String directorNote,
                                 @RequestParam String logline) throws IOException {
         List<MovieInfo> infos = movieInfoRepository.findAll();
         MovieInfo info = infos.isEmpty() ? new MovieInfo() : infos.get(0);
         
-        if (file != null && !file.isEmpty()) {
+        if (imageBase64 != null && !imageBase64.isEmpty()) {
+            info.setPosterImage(imageBase64);
+        } else if (file != null && !file.isEmpty()) {
             info.setPosterImage(Base64.getEncoder().encodeToString(file.getBytes()));
         }
         info.setDirectorNote(directorNote);

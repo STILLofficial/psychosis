@@ -149,12 +149,20 @@
                 <h3>📂 자료 등록</h3>
                 <div class="sub-tabs" id="archiveSubTabs"><div class="sub-tab active" data-sub="gallery">🖼️ 갤러리</div><div class="sub-tab" data-sub="video">🎬 영상</div></div>
                 <div id="sub-gallery" class="sub-panel active">
-                    <form th:action="@{/admin/archive/save}" method="post" enctype="multipart/form-data">
+                    <form id="galleryForm" th:action="@{/admin/archive/save}" method="post">
                         <input type="hidden" name="type" value="GALLERY">
-                        <div class="field"><label>사진 제목</label><input type="text" name="title" required></div>
-                        <div class="field"><label>이미지 파일</label><input type="file" name="file" accept="image/*" required></div>
-                        <div class="field"><label>설명 (선택)</label><textarea name="content" style="min-height: 80px;"></textarea></div>
-                        <button type="submit" class="btn-primary" style="width: 100%;">사진 등록</button>
+                        <input type="hidden" name="imageBase64" id="imageBase64">
+                        <div class="field"><label>사진 제목</label><input type="text" name="title" id="galleryTitle" required></div>
+                        <div class="field">
+                            <label>이미지 파일 (자동 압축됨)</label>
+                            <input type="file" id="galleryFileInput" accept="image/*" required>
+                            <div id="previewBox" style="margin-top: 10px; display: none;">
+                                <img id="previewImg" style="max-width: 200px; border-radius: 8px;">
+                                <p id="sizeInfo" style="font-size: 0.85rem; color: var(--text-mute); margin-top: 5px;"></p>
+                            </div>
+                        </div>
+                        <div class="field"><label>설명 (선택)</label><textarea name="content" id="galleryContent" style="min-height: 80px;"></textarea></div>
+                        <button type="submit" class="btn-primary" style="width: 100%;" id="gallerySubmitBtn">사진 등록</button>
                     </form>
                 </div>
                 <div id="sub-video" class="sub-panel">
@@ -285,6 +293,71 @@
                     document.getElementById('sub-' + target).classList.add('active');
                 });
             });
+
+            // 이미지 압축 및 업로드
+            var galleryFileInput = document.getElementById('galleryFileInput');
+            var galleryForm = document.getElementById('galleryForm');
+            var previewBox = document.getElementById('previewBox');
+            var previewImg = document.getElementById('previewImg');
+            var sizeInfo = document.getElementById('sizeInfo');
+            var imageBase64Input = document.getElementById('imageBase64');
+
+            if (galleryFileInput) {
+                galleryFileInput.addEventListener('change', function(e) {
+                    var file = e.target.files[0];
+                    if (!file) return;
+
+                    var originalSize = (file.size / 1024).toFixed(1);
+                    
+                    var reader = new FileReader();
+                    reader.onload = function(event) {
+                        var img = new Image();
+                        img.onload = function() {
+                            var canvas = document.createElement('canvas');
+                            var maxWidth = 1200;
+                            var maxHeight = 1200;
+                            var width = img.width;
+                            var height = img.height;
+
+                            if (width > maxWidth || height > maxHeight) {
+                                if (width > height) {
+                                    height = Math.round((height * maxWidth) / width);
+                                    width = maxWidth;
+                                } else {
+                                    width = Math.round((width * maxHeight) / height);
+                                    height = maxHeight;
+                                }
+                            }
+
+                            canvas.width = width;
+                            canvas.height = height;
+                            var ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+
+                            var quality = 0.7;
+                            var base64 = canvas.toDataURL('image/jpeg', quality);
+                            var compressedSize = (base64.length * 0.75 / 1024).toFixed(1);
+
+                            imageBase64Input.value = base64.split(',')[1];
+                            previewImg.src = base64;
+                            previewBox.style.display = 'block';
+                            sizeInfo.textContent = '원본: ' + originalSize + 'KB → 압축: ' + compressedSize + 'KB (' + width + 'x' + height + ')';
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                galleryForm.addEventListener('submit', function(e) {
+                    if (!imageBase64Input.value) {
+                        e.preventDefault();
+                        alert('이미지를 선택해주세요.');
+                        return false;
+                    }
+                    document.getElementById('gallerySubmitBtn').textContent = '업로드 중...';
+                    document.getElementById('gallerySubmitBtn').disabled = true;
+                });
+            }
         });
     })();
     </script>
