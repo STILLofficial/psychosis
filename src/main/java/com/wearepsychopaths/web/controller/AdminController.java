@@ -22,6 +22,7 @@ public class AdminController {
     private final MovieInfoRepository movieInfoRepository;
     private final MovieCharacterRepository movieCharacterRepository;
     private final ChatLogRepository chatLogRepository;
+    private final CrewRepository crewRepository;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
@@ -33,6 +34,7 @@ public class AdminController {
         List<MovieInfo> infos = movieInfoRepository.findAll();
         model.addAttribute("movieInfo", infos.isEmpty() ? new MovieInfo() : infos.get(0));
         model.addAttribute("characters", movieCharacterRepository.findAll());
+        model.addAttribute("crews", crewRepository.findAllByOrderByDisplayOrderAsc());
         
         model.addAttribute("chatLogs", chatLogRepository.findTop50ByOrderByCreatedAtDesc());
         model.addAttribute("chatCount", chatLogRepository.count());
@@ -62,8 +64,6 @@ public class AdminController {
         try {
             if (date != null && !date.isEmpty()) {
                 parsedDate = LocalDate.parse(date);
-            } else if (type.equals("TIMELINE") && title != null && title.matches("\\d{4}")) {
-                parsedDate = LocalDate.of(Integer.parseInt(title), 1, 1);
             }
         } catch (Exception e) {}
 
@@ -77,6 +77,37 @@ public class AdminController {
                 .person(person)
                 .build();
         
+        archiveRepository.save(archive);
+        return "redirect:/admin/dashboard";
+    }
+
+    @PostMapping("/archive/update/{id}")
+    public String updateArchive(@PathVariable Long id,
+                                @RequestParam(required = false) String title,
+                                @RequestParam(required = false) String content,
+                                @RequestParam(required = false) String url,
+                                @RequestParam(required = false) String imageBase64,
+                                @RequestParam(required = false) String person,
+                                @RequestParam(required = false) String date) {
+        
+        Archive archive = archiveRepository.findById(id).orElse(null);
+        if (archive == null) return "redirect:/admin/dashboard";
+
+        if (title != null) archive.setTitle(title);
+        if (content != null) archive.setContent(content);
+        if (url != null) archive.setVideoUrl(url);
+        if (person != null) archive.setPerson(person);
+        
+        if (imageBase64 != null && !imageBase64.isEmpty()) {
+            archive.setImageUrl(imageBase64);
+        }
+        
+        try {
+            if (date != null && !date.isEmpty()) {
+                archive.setDate(LocalDate.parse(date));
+            }
+        } catch (Exception e) {}
+
         archiveRepository.save(archive);
         return "redirect:/admin/dashboard";
     }
@@ -103,6 +134,50 @@ public class AdminController {
     @PostMapping("/movie/character/save")
     public String saveCharacter(@RequestParam String name, @RequestParam String description) {
         movieCharacterRepository.save(MovieCharacter.builder().name(name).description(description).build());
+        return "redirect:/admin/dashboard";
+    }
+
+    @PostMapping("/crew/save")
+    public String saveCrew(@RequestParam String name,
+                           @RequestParam String role,
+                           @RequestParam(required = false) String bio,
+                           @RequestParam(required = false) String imageBase64,
+                           @RequestParam(required = false) Integer displayOrder) {
+        Crew crew = Crew.builder()
+                .name(name)
+                .role(role)
+                .bio(bio)
+                .image(imageBase64)
+                .displayOrder(displayOrder != null ? displayOrder : 0)
+                .build();
+        crewRepository.save(crew);
+        return "redirect:/admin/dashboard";
+    }
+
+    @PostMapping("/crew/update/{id}")
+    public String updateCrew(@PathVariable Long id,
+                             @RequestParam String name,
+                             @RequestParam String role,
+                             @RequestParam(required = false) String bio,
+                             @RequestParam(required = false) String imageBase64,
+                             @RequestParam(required = false) Integer displayOrder) {
+        Crew crew = crewRepository.findById(id).orElse(null);
+        if (crew == null) return "redirect:/admin/dashboard";
+
+        crew.setName(name);
+        crew.setRole(role);
+        crew.setBio(bio);
+        if (imageBase64 != null && !imageBase64.isEmpty()) {
+            crew.setImage(imageBase64);
+        }
+        crew.setDisplayOrder(displayOrder != null ? displayOrder : 0);
+        crewRepository.save(crew);
+        return "redirect:/admin/dashboard";
+    }
+
+    @PostMapping("/crew/delete/{id}")
+    public String deleteCrew(@PathVariable Long id) {
+        crewRepository.deleteById(id);
         return "redirect:/admin/dashboard";
     }
 

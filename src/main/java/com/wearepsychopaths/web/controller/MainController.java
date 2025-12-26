@@ -15,6 +15,7 @@ public class MainController {
     private final ArchiveRepository archiveRepository;
     private final MovieInfoRepository movieInfoRepository;
     private final MovieCharacterRepository movieCharacterRepository;
+    private final CrewRepository crewRepository;
 
     @GetMapping("/")
     public String index() { return "index"; }
@@ -37,9 +38,15 @@ public class MainController {
     @GetMapping("/archive")
     public String archive(Model model) {
         model.addAttribute("timelines", archiveRepository.findByArchiveTypeOrderByDateAsc(Archive.ArchiveType.TIMELINE));
-        model.addAttribute("galleries", archiveRepository.findByArchiveTypeOrderByDateDesc(Archive.ArchiveType.GALLERY));
+        model.addAttribute("galleries", archiveRepository.findByArchiveTypeOrderByDateAsc(Archive.ArchiveType.GALLERY));
         model.addAttribute("videos", archiveRepository.findByArchiveTypeOrderByDateDesc(Archive.ArchiveType.VIDEO));
         return "archive/main";
+    }
+
+    @GetMapping("/crew")
+    public String crew(Model model) {
+        model.addAttribute("crews", crewRepository.findAllByOrderByDisplayOrderAsc());
+        return "crew";
     }
     
     @GetMapping("/login")

@@ -96,16 +96,16 @@
         <div class="timeline-line"></div>
         
         <div th:each="item, stat : ${timelines}" 
-             class="timeline-item"
-             th:data-person="${item.person}"
-             th:data-title="${item.title}"
-             th:data-content="${item.content}"
-             th:data-date="${#temporals.format(item.date, 'yyyy.MM.dd')}"
-             th:data-year="${#temporals.format(item.date, 'yyyy')}">
+            class="timeline-item"
+            th:data-person="${item.person}"
+            th:data-title="${item.title}"
+            th:data-content="${item.content}"
+            th:data-date="${#temporals.format(item.date, 'yyyy.MM.dd')}"
+            th:data-year="${#temporals.format(item.date, 'yyyy')}">
             
             <div class="timeline-content">
                 <span class="content-badge" th:classappend="${item.person == 'JUEUN'} ? 'badge-jueun' : 'badge-mom'"
-                      th:text="${item.person == 'JUEUN'} ? '주은' : '엄마'">인물</span>
+                    th:text="${item.person == 'JUEUN'} ? '주은' : '엄마'">인물</span>
                 <div class="content-year" th:text="${#temporals.format(item.date, 'yyyy')}">2025</div>
                 <div class="content-title" th:text="${item.title}">제목</div>
                 <div class="content-date" th:text="${#temporals.format(item.date, 'yyyy.MM.dd')}">날짜</div>

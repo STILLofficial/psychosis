@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head>
+    <style>
+        .crew-hero {
+            text-align: center;
+            padding: 60px 0;
+            margin-bottom: 50px;
+            border-bottom: 1px solid rgba(166,122,96,0.2);
+        }
+        .crew-hero h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin: 0 0 15px 0;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+        .crew-hero p {
+            color: var(--text-mute);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .crew-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .crew-card {
+            background: var(--bg-surface);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(166,122,96,0.2);
+            transition: all 0.3s;
+        }
+        .crew-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-color: var(--secondary);
+        }
+
+        .crew-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            object-fit: cover;
+            border: 4px solid var(--secondary);
+        }
+        .crew-photo-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            border: 4px solid var(--secondary);
+        }
+
+        .crew-name {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .crew-role {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+        .crew-bio {
+            color: var(--text-mute);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-mute);
+        }
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .crew-hero h1 { font-size: 1.8rem; }
+            .crew-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<div layout:fragment="content">
+    <div class="crew-hero" data-aos="fade-down">
+        <h1>제작진 소개</h1>
+        <p>다큐멘터리를 함께 만들어가는 사람들</p>
+    </div>
+
+    <div th:if="${crews == null || #lists.isEmpty(crews)}" class="empty-state" data-aos="fade-up">
+        <div class="icon">👥</div>
+        <h3 style="color: var(--primary); margin-bottom: 10px;">아직 등록된 제작진이 없습니다</h3>
+        <p>곧 소개될 예정입니다</p>
+    </div>
+
+    <div th:if="${crews != null && !#lists.isEmpty(crews)}" class="crew-grid">
+        <div th:each="crew : ${crews}" class="crew-card" data-aos="fade-up">
+            <img th:if="${crew.image}" class="crew-photo" th:src="@{'data:image/jpeg;base64,'+${crew.image}}">
+            <div th:unless="${crew.image}" class="crew-photo-placeholder">👤</div>
+            <div class="crew-name" th:text="${crew.name}">이름</div>
+            <div class="crew-role" th:text="${crew.role}">역할</div>
+            <div class="crew-bio" th:if="${crew.bio}" th:text="${crew.bio}">소개</div>
+        </div>
+    </div>
+</div>
+</html>

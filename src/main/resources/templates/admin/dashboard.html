@@ -5,12 +5,12 @@
         .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
         .admin-header h2 { color: var(--primary); margin: 0; font-weight: normal; }
         .admin-tabs { display: flex; gap: 8px; border-bottom: 2px solid rgba(217,217,217,0.2); margin-bottom: 30px; overflow-x: auto; padding-bottom: 10px; }
-        .admin-tab { padding: 12px 20px; cursor: pointer; color: var(--text-mute); font-size: 0.95rem; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; transition: 0.2s; }
+        .admin-tab { padding: 12px 20px; cursor: pointer; color: var(--text-mute); font-size: 0.95rem; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; transition: 0.2s; white-space: nowrap; }
         .admin-tab:hover { color: var(--primary); background: rgba(166,122,96,0.1); }
         .admin-tab.active { color: var(--primary); border-bottom-color: var(--secondary); background: rgba(166,122,96,0.1); }
         .admin-panel { display: none; animation: fadeIn 0.3s ease; }
         .admin-panel.active { display: block; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin-bottom: 40px; }
         .stat-box { background: var(--bg-surface); border: 1px solid rgba(217,217,217,0.1); border-radius: 16px; padding: 25px; text-align: center; transition: 0.3s; }
         .stat-box:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
         .stat-box .icon { font-size: 2.5rem; margin-bottom: 10px; }
@@ -33,13 +33,18 @@
         .admin-list .info { flex: 1; }
         .admin-list .ttl { color: var(--primary); font-weight: 500; margin-bottom: 5px; }
         .admin-list .desc { color: var(--text-mute); font-size: 0.85rem; white-space: pre-line; }
+        .admin-list .date { color: var(--secondary); font-size: 0.8rem; margin-top: 5px; }
         .tag { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; color: white; margin-right: 8px; }
         .tag-a { background: var(--secondary); }
         .tag-b { background: #78909c; }
         .tag-gallery { background: #5c6bc0; }
         .tag-video { background: #ef5350; }
+        .tag-crew { background: #26a69a; }
         .btn-del { color: #ef5350; background: transparent; border: 1px solid #ef5350; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
         .btn-del:hover { background: #ef5350; color: white; }
+        .btn-edit { color: var(--secondary); background: transparent; border: 1px solid var(--secondary); padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; margin-right: 8px; }
+        .btn-edit:hover { background: var(--secondary); color: white; }
+        .btn-group { display: flex; gap: 8px; align-items: center; }
         .admin-table { width: 100%; border-collapse: collapse; background: var(--bg-surface); border-radius: 12px; overflow: hidden; }
         .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(217,217,217,0.1); }
         .admin-table th { background: rgba(166,122,96,0.2); color: var(--primary); }
@@ -61,6 +66,14 @@
         .recent-box h4 { margin: 0 0 20px 0; color: var(--primary); display: flex; align-items: center; gap: 10px; font-weight: normal; }
         .recent-item { padding: 12px 0; border-bottom: 1px solid rgba(217,217,217,0.1); display: flex; justify-content: space-between; align-items: center; }
         .recent-item:last-child { border-bottom: none; }
+        .edit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; padding: 20px; }
+        .edit-modal.active { display: flex; }
+        .edit-modal-box { background: var(--bg-surface); border-radius: 16px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 30px; position: relative; }
+        .edit-modal-close { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: var(--text-mute); }
+        .edit-modal-close:hover { color: var(--primary); }
+        .crew-card { display: flex; gap: 15px; align-items: center; }
+        .crew-card img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+        .crew-card .crew-info { flex: 1; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } .recent-grid { grid-template-columns: 1fr; } }
         @media (max-width: 500px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
@@ -77,6 +90,7 @@
         <div class="admin-tab active" data-panel="overview">🏠 개요</div>
         <div class="admin-tab" data-panel="timeline">🧬 연대기</div>
         <div class="admin-tab" data-panel="archive">📂 아카이빙</div>
+        <div class="admin-tab" data-panel="crew">👥 제작진</div>
         <div class="admin-tab" data-panel="movie">🎬 영화</div>
         <div class="admin-tab" data-panel="diary">📖 일기</div>
         <div class="admin-tab" data-panel="chat">💬 챗봇</div>
@@ -84,18 +98,19 @@
 
     <div id="panel-overview" class="admin-panel active">
         <div class="stats-grid">
-            <div class="stat-box"><div class="icon">📖</div><div class="num" th:text="${diaries != null ? #lists.size(diaries) : 0}">0</div><div class="lbl">등록된 일기</div></div>
-            <div class="stat-box"><div class="icon">🧬</div><div class="num" th:text="${timelines != null ? #lists.size(timelines) : 0}">0</div><div class="lbl">연대기 항목</div></div>
+            <div class="stat-box"><div class="icon">📖</div><div class="num" th:text="${diaries != null ? #lists.size(diaries) : 0}">0</div><div class="lbl">일기</div></div>
+            <div class="stat-box"><div class="icon">🧬</div><div class="num" th:text="${timelines != null ? #lists.size(timelines) : 0}">0</div><div class="lbl">연대기</div></div>
             <div class="stat-box"><div class="icon">🖼️</div><div class="num" th:text="${galleries != null ? #lists.size(galleries) : 0}">0</div><div class="lbl">갤러리</div></div>
             <div class="stat-box"><div class="icon">🎬</div><div class="num" th:text="${videos != null ? #lists.size(videos) : 0}">0</div><div class="lbl">영상</div></div>
-            <div class="stat-box"><div class="icon">💬</div><div class="num" th:text="${chatCount != null ? chatCount : 0}">0</div><div class="lbl">챗봇 대화</div></div>
+            <div class="stat-box"><div class="icon">👥</div><div class="num" th:text="${crews != null ? #lists.size(crews) : 0}">0</div><div class="lbl">제작진</div></div>
+            <div class="stat-box"><div class="icon">💬</div><div class="num" th:text="${chatCount != null ? chatCount : 0}">0</div><div class="lbl">챗봇</div></div>
         </div>
         <h3 style="color: var(--primary); margin-bottom: 20px; font-weight: normal;">⚡ 빠른 작업</h3>
         <div class="quick-grid">
             <a href="/your-diary/write" class="quick-box" target="_blank"><span>✏️</span><span>새 일기 작성</span></a>
             <div class="quick-box" data-goto="timeline"><span>🧬</span><span>연대기 추가</span></div>
             <div class="quick-box" data-goto="archive"><span>📷</span><span>사진 업로드</span></div>
-            <div class="quick-box" data-goto="movie"><span>🎬</span><span>영화 정보</span></div>
+            <div class="quick-box" data-goto="crew"><span>👥</span><span>제작진 추가</span></div>
             <a href="/" class="quick-box" target="_blank"><span>🌐</span><span>사이트 보기</span></a>
         </div>
         <div class="recent-grid">
@@ -125,7 +140,8 @@
                 <form th:action="@{/admin/archive/save}" method="post">
                     <input type="hidden" name="type" value="TIMELINE">
                     <div class="field"><label>인물 선택</label><select name="person"><option value="JUEUN">주은 (감독)</option><option value="MOM">순경 (엄마)</option></select></div>
-                    <div class="field"><label>연도 / 시점</label><input type="text" name="title" required placeholder="예: 2024"></div>
+                    <div class="field"><label>날짜</label><input type="date" name="date" required></div>
+                    <div class="field"><label>제목 / 시점</label><input type="text" name="title" required placeholder="예: 첫 촬영"></div>
                     <div class="field"><label>상세 내용</label><textarea name="content" required placeholder="내용 입력"></textarea></div>
                     <button type="submit" class="btn-primary" style="width: 100%;">등록하기</button>
                 </form>
@@ -135,8 +151,18 @@
                 <div th:if="${timelines == null || #lists.isEmpty(timelines)}" class="empty">등록된 항목이 없습니다</div>
                 <ul class="admin-list">
                     <li th:each="item : ${timelines}">
-                        <div class="info"><div style="margin-bottom: 8px;"><span class="tag" th:class="${item.person == 'JUEUN'} ? 'tag tag-a' : 'tag tag-b'" th:text="${item.person == 'JUEUN'} ? '주은' : '순경'">인물</span><span class="ttl" th:text="${item.title}">제목</span></div><div class="desc" th:text="${item.content}">내용</div></div>
-                        <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post"><button type="submit" class="btn-del">삭제</button></form>
+                        <div class="info">
+                            <div style="margin-bottom: 8px;">
+                                <span class="tag" th:class="${item.person == 'JUEUN'} ? 'tag tag-a' : 'tag tag-b'" th:text="${item.person == 'JUEUN'} ? '주은' : '순경'">인물</span>
+                                <span class="ttl" th:text="${item.title}">제목</span>
+                            </div>
+                            <div class="desc" th:text="${#strings.abbreviate(item.content, 80)}">내용</div>
+                            <div class="date" th:text="${item.date != null} ? ${#temporals.format(item.date, 'yyyy-MM-dd')} : ''">날짜</div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn-edit" th:data-id="${item.id}" th:data-title="${item.title}" th:data-content="${item.content}" th:data-person="${item.person}" th:data-date="${item.date}" onclick="openTimelineEdit(this)">수정</button>
+                            <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post" style="margin:0;"><button type="submit" class="btn-del">삭제</button></form>
+                        </div>
                     </li>
                 </ul>
             </div>
@@ -153,6 +179,7 @@
                         <input type="hidden" name="type" value="GALLERY">
                         <input type="hidden" name="imageBase64" id="imageBase64">
                         <div class="field"><label>사진 제목</label><input type="text" name="title" id="galleryTitle" required></div>
+                        <div class="field"><label>날짜</label><input type="date" name="date" id="galleryDate"></div>
                         <div class="field">
                             <label>이미지 파일 (자동 압축됨)</label>
                             <input type="file" id="galleryFileInput" accept="image/*" required>
@@ -175,16 +202,77 @@
                 </div>
             </div>
             <div>
-                <h3 style="color: var(--primary); margin-bottom: 20px; font-weight: normal;">등록된 자료</h3>
+                <h3 style="color: var(--primary); margin-bottom: 20px; font-weight: normal;">등록된 자료 (날짜순)</h3>
                 <div th:if="${(galleries == null || #lists.isEmpty(galleries)) && (videos == null || #lists.isEmpty(videos))}" class="empty">등록된 자료가 없습니다</div>
                 <ul class="admin-list">
                     <li th:each="item : ${galleries}">
-                        <div class="info" style="display: flex; align-items: center; gap: 15px;"><img th:if="${item.imageUrl}" th:src="@{'data:image/jpeg;base64,'+${item.imageUrl}}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 10px;"><div><span class="tag tag-gallery">갤러리</span><span class="ttl" th:text="${item.title}">제목</span></div></div>
-                        <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post"><button type="submit" class="btn-del">삭제</button></form>
+                        <div class="info" style="display: flex; align-items: center; gap: 15px;">
+                            <img th:if="${item.imageUrl}" th:src="@{'data:image/jpeg;base64,'+${item.imageUrl}}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 10px;">
+                            <div>
+                                <span class="tag tag-gallery">갤러리</span>
+                                <span class="ttl" th:text="${item.title}">제목</span>
+                                <div class="date" th:text="${item.date != null} ? ${#temporals.format(item.date, 'yyyy-MM-dd')} : ''">날짜</div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn-edit" th:data-id="${item.id}" th:data-title="${item.title}" th:data-content="${item.content}" th:data-date="${item.date}" onclick="openGalleryEdit(this)">수정</button>
+                            <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post" style="margin:0;"><button type="submit" class="btn-del">삭제</button></form>
+                        </div>
                     </li>
                     <li th:each="item : ${videos}">
-                        <div class="info"><span class="tag tag-video">영상</span><span class="ttl" th:text="${item.title}">제목</span><div class="desc"><a th:href="${item.videoUrl}" target="_blank" style="color: var(--secondary);">🔗 링크</a></div></div>
-                        <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post"><button type="submit" class="btn-del">삭제</button></form>
+                        <div class="info">
+                            <span class="tag tag-video">영상</span>
+                            <span class="ttl" th:text="${item.title}">제목</span>
+                            <div class="desc"><a th:href="${item.videoUrl}" target="_blank" style="color: var(--secondary);">🔗 링크</a></div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn-edit" th:data-id="${item.id}" th:data-title="${item.title}" th:data-url="${item.videoUrl}" onclick="openVideoEdit(this)">수정</button>
+                            <form th:action="@{/admin/archive/delete/{id}(id=${item.id})}" method="post" style="margin:0;"><button type="submit" class="btn-del">삭제</button></form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-crew" class="admin-panel">
+        <div class="two-col">
+            <div class="admin-card" style="height: fit-content; position: sticky; top: 20px;">
+                <h3>👥 제작진 추가</h3>
+                <form id="crewForm" th:action="@{/admin/crew/save}" method="post">
+                    <input type="hidden" name="imageBase64" id="crewImageBase64">
+                    <div class="field"><label>이름</label><input type="text" name="name" required></div>
+                    <div class="field"><label>역할</label><input type="text" name="role" required placeholder="예: 감독, 촬영, 편집"></div>
+                    <div class="field"><label>소개</label><textarea name="bio" style="min-height: 80px;" placeholder="간단한 소개"></textarea></div>
+                    <div class="field">
+                        <label>사진 (선택)</label>
+                        <input type="file" id="crewFileInput" accept="image/*">
+                        <div id="crewPreviewBox" style="margin-top: 10px; display: none;">
+                            <img id="crewPreviewImg" style="max-width: 150px; border-radius: 8px;">
+                        </div>
+                    </div>
+                    <div class="field"><label>표시 순서</label><input type="number" name="displayOrder" value="0" min="0"></div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">추가하기</button>
+                </form>
+            </div>
+            <div>
+                <h3 style="color: var(--primary); margin-bottom: 20px; font-weight: normal;">등록된 제작진</h3>
+                <div th:if="${crews == null || #lists.isEmpty(crews)}" class="empty">등록된 제작진이 없습니다</div>
+                <ul class="admin-list">
+                    <li th:each="crew : ${crews}">
+                        <div class="crew-card">
+                            <img th:if="${crew.image}" th:src="@{'data:image/jpeg;base64,'+${crew.image}}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;">
+                            <div th:unless="${crew.image}" style="width: 60px; height: 60px; border-radius: 50%; background: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">👤</div>
+                            <div class="crew-info">
+                                <span class="tag tag-crew" th:text="${crew.role}">역할</span>
+                                <span class="ttl" th:text="${crew.name}">이름</span>
+                                <div class="desc" th:if="${crew.bio}" th:text="${#strings.abbreviate(crew.bio, 50)}">소개</div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn-edit" th:data-id="${crew.id}" th:data-name="${crew.name}" th:data-role="${crew.role}" th:data-bio="${crew.bio}" th:data-order="${crew.displayOrder}" onclick="openCrewEdit(this)">수정</button>
+                            <form th:action="@{/admin/crew/delete/{id}(id=${crew.id})}" method="post" style="margin:0;"><button type="submit" class="btn-del">삭제</button></form>
+                        </div>
                     </li>
                 </ul>
             </div>
@@ -258,6 +346,70 @@
         </div>
     </div>
 
+    <!-- 수정 모달들 -->
+    <div class="edit-modal" id="timelineEditModal">
+        <div class="edit-modal-box">
+            <span class="edit-modal-close" onclick="closeModal('timelineEditModal')">&times;</span>
+            <h3 style="color: var(--primary); margin-bottom: 20px;">🧬 연대기 수정</h3>
+            <form id="timelineEditForm" method="post">
+                <div class="field"><label>인물 선택</label><select name="person" id="editTimelinePerson"><option value="JUEUN">주은 (감독)</option><option value="MOM">순경 (엄마)</option></select></div>
+                <div class="field"><label>날짜</label><input type="date" name="date" id="editTimelineDate" required></div>
+                <div class="field"><label>제목 / 시점</label><input type="text" name="title" id="editTimelineTitle" required></div>
+                <div class="field"><label>상세 내용</label><textarea name="content" id="editTimelineContent" required></textarea></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">저장</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="edit-modal" id="galleryEditModal">
+        <div class="edit-modal-box">
+            <span class="edit-modal-close" onclick="closeModal('galleryEditModal')">&times;</span>
+            <h3 style="color: var(--primary); margin-bottom: 20px;">🖼️ 갤러리 수정</h3>
+            <form id="galleryEditForm" method="post">
+                <input type="hidden" name="imageBase64" id="editGalleryImageBase64">
+                <div class="field"><label>사진 제목</label><input type="text" name="title" id="editGalleryTitle" required></div>
+                <div class="field"><label>날짜</label><input type="date" name="date" id="editGalleryDate"></div>
+                <div class="field"><label>설명</label><textarea name="content" id="editGalleryContent"></textarea></div>
+                <div class="field">
+                    <label>새 이미지 (변경 시에만)</label>
+                    <input type="file" id="editGalleryFileInput" accept="image/*">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">저장</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="edit-modal" id="videoEditModal">
+        <div class="edit-modal-box">
+            <span class="edit-modal-close" onclick="closeModal('videoEditModal')">&times;</span>
+            <h3 style="color: var(--primary); margin-bottom: 20px;">🎬 영상 수정</h3>
+            <form id="videoEditForm" method="post">
+                <div class="field"><label>영상 제목</label><input type="text" name="title" id="editVideoTitle" required></div>
+                <div class="field"><label>유튜브 URL</label><input type="text" name="url" id="editVideoUrl" required></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">저장</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="edit-modal" id="crewEditModal">
+        <div class="edit-modal-box">
+            <span class="edit-modal-close" onclick="closeModal('crewEditModal')">&times;</span>
+            <h3 style="color: var(--primary); margin-bottom: 20px;">👥 제작진 수정</h3>
+            <form id="crewEditForm" method="post">
+                <input type="hidden" name="imageBase64" id="editCrewImageBase64">
+                <div class="field"><label>이름</label><input type="text" name="name" id="editCrewName" required></div>
+                <div class="field"><label>역할</label><input type="text" name="role" id="editCrewRole" required></div>
+                <div class="field"><label>소개</label><textarea name="bio" id="editCrewBio"></textarea></div>
+                <div class="field">
+                    <label>새 사진 (변경 시에만)</label>
+                    <input type="file" id="editCrewFileInput" accept="image/*">
+                </div>
+                <div class="field"><label>표시 순서</label><input type="number" name="displayOrder" id="editCrewOrder" min="0"></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">저장</button>
+            </form>
+        </div>
+    </div>
+
     <script>
     (function() {
         document.addEventListener('DOMContentLoaded', function() {
@@ -294,62 +446,57 @@
                 });
             });
 
-            // 이미지 압축 및 업로드
+            // 이미지 압축 함수
+            function compressImage(file, callback) {
+                var reader = new FileReader();
+                reader.onload = function(event) {
+                    var img = new Image();
+                    img.onload = function() {
+                        var canvas = document.createElement('canvas');
+                        var maxWidth = 1200;
+                        var maxHeight = 1200;
+                        var width = img.width;
+                        var height = img.height;
+
+                        if (width > maxWidth || height > maxHeight) {
+                            if (width > height) {
+                                height = Math.round((height * maxWidth) / width);
+                                width = maxWidth;
+                            } else {
+                                width = Math.round((width * maxHeight) / height);
+                                height = maxHeight;
+                            }
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        var ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        var base64 = canvas.toDataURL('image/jpeg', 0.7);
+                        callback(base64, file.size, base64.length * 0.75);
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // 갤러리 이미지 압축
             var galleryFileInput = document.getElementById('galleryFileInput');
             var galleryForm = document.getElementById('galleryForm');
-            var previewBox = document.getElementById('previewBox');
-            var previewImg = document.getElementById('previewImg');
-            var sizeInfo = document.getElementById('sizeInfo');
-            var imageBase64Input = document.getElementById('imageBase64');
-
             if (galleryFileInput) {
                 galleryFileInput.addEventListener('change', function(e) {
                     var file = e.target.files[0];
                     if (!file) return;
-
-                    var originalSize = (file.size / 1024).toFixed(1);
-                    
-                    var reader = new FileReader();
-                    reader.onload = function(event) {
-                        var img = new Image();
-                        img.onload = function() {
-                            var canvas = document.createElement('canvas');
-                            var maxWidth = 1200;
-                            var maxHeight = 1200;
-                            var width = img.width;
-                            var height = img.height;
-
-                            if (width > maxWidth || height > maxHeight) {
-                                if (width > height) {
-                                    height = Math.round((height * maxWidth) / width);
-                                    width = maxWidth;
-                                } else {
-                                    width = Math.round((width * maxHeight) / height);
-                                    height = maxHeight;
-                                }
-                            }
-
-                            canvas.width = width;
-                            canvas.height = height;
-                            var ctx = canvas.getContext('2d');
-                            ctx.drawImage(img, 0, 0, width, height);
-
-                            var quality = 0.7;
-                            var base64 = canvas.toDataURL('image/jpeg', quality);
-                            var compressedSize = (base64.length * 0.75 / 1024).toFixed(1);
-
-                            imageBase64Input.value = base64.split(',')[1];
-                            previewImg.src = base64;
-                            previewBox.style.display = 'block';
-                            sizeInfo.textContent = '원본: ' + originalSize + 'KB → 압축: ' + compressedSize + 'KB (' + width + 'x' + height + ')';
-                        };
-                        img.src = event.target.result;
-                    };
-                    reader.readAsDataURL(file);
+                    compressImage(file, function(base64, origSize, compSize) {
+                        document.getElementById('imageBase64').value = base64.split(',')[1];
+                        document.getElementById('previewImg').src = base64;
+                        document.getElementById('previewBox').style.display = 'block';
+                        document.getElementById('sizeInfo').textContent = '원본: ' + (origSize/1024).toFixed(1) + 'KB → 압축: ' + (compSize/1024).toFixed(1) + 'KB';
+                    });
                 });
-
                 galleryForm.addEventListener('submit', function(e) {
-                    if (!imageBase64Input.value) {
+                    if (!document.getElementById('imageBase64').value) {
                         e.preventDefault();
                         alert('이미지를 선택해주세요.');
                         return false;
@@ -358,8 +505,94 @@
                     document.getElementById('gallerySubmitBtn').disabled = true;
                 });
             }
+
+            // 제작진 이미지 압축
+            var crewFileInput = document.getElementById('crewFileInput');
+            if (crewFileInput) {
+                crewFileInput.addEventListener('change', function(e) {
+                    var file = e.target.files[0];
+                    if (!file) return;
+                    compressImage(file, function(base64) {
+                        document.getElementById('crewImageBase64').value = base64.split(',')[1];
+                        document.getElementById('crewPreviewImg').src = base64;
+                        document.getElementById('crewPreviewBox').style.display = 'block';
+                    });
+                });
+            }
+
+            // 수정 모달 이미지 압축
+            var editGalleryFileInput = document.getElementById('editGalleryFileInput');
+            if (editGalleryFileInput) {
+                editGalleryFileInput.addEventListener('change', function(e) {
+                    var file = e.target.files[0];
+                    if (!file) return;
+                    compressImage(file, function(base64) {
+                        document.getElementById('editGalleryImageBase64').value = base64.split(',')[1];
+                    });
+                });
+            }
+
+            var editCrewFileInput = document.getElementById('editCrewFileInput');
+            if (editCrewFileInput) {
+                editCrewFileInput.addEventListener('change', function(e) {
+                    var file = e.target.files[0];
+                    if (!file) return;
+                    compressImage(file, function(base64) {
+                        document.getElementById('editCrewImageBase64').value = base64.split(',')[1];
+                    });
+                });
+            }
         });
     })();
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function openTimelineEdit(btn) {
+        var id = btn.dataset.id;
+        document.getElementById('editTimelineTitle').value = btn.dataset.title || '';
+        document.getElementById('editTimelineContent').value = btn.dataset.content || '';
+        document.getElementById('editTimelinePerson').value = btn.dataset.person || 'JUEUN';
+        document.getElementById('editTimelineDate').value = btn.dataset.date || '';
+        document.getElementById('timelineEditForm').action = '/admin/archive/update/' + id;
+        document.getElementById('timelineEditModal').classList.add('active');
+    }
+
+    function openGalleryEdit(btn) {
+        var id = btn.dataset.id;
+        document.getElementById('editGalleryTitle').value = btn.dataset.title || '';
+        document.getElementById('editGalleryContent').value = btn.dataset.content || '';
+        document.getElementById('editGalleryDate').value = btn.dataset.date || '';
+        document.getElementById('editGalleryImageBase64').value = '';
+        document.getElementById('galleryEditForm').action = '/admin/archive/update/' + id;
+        document.getElementById('galleryEditModal').classList.add('active');
+    }
+
+    function openVideoEdit(btn) {
+        var id = btn.dataset.id;
+        document.getElementById('editVideoTitle').value = btn.dataset.title || '';
+        document.getElementById('editVideoUrl').value = btn.dataset.url || '';
+        document.getElementById('videoEditForm').action = '/admin/archive/update/' + id;
+        document.getElementById('videoEditModal').classList.add('active');
+    }
+
+    function openCrewEdit(btn) {
+        var id = btn.dataset.id;
+        document.getElementById('editCrewName').value = btn.dataset.name || '';
+        document.getElementById('editCrewRole').value = btn.dataset.role || '';
+        document.getElementById('editCrewBio').value = btn.dataset.bio || '';
+        document.getElementById('editCrewOrder').value = btn.dataset.order || 0;
+        document.getElementById('editCrewImageBase64').value = '';
+        document.getElementById('crewEditForm').action = '/admin/crew/update/' + id;
+        document.getElementById('crewEditModal').classList.add('active');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.edit-modal').forEach(function(m) { m.classList.remove('active'); });
+        }
+    });
     </script>
 </div>
 </html>
