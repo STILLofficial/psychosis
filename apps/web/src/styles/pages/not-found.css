@@ -1,0 +1,39 @@
+.nf {
+  position: relative;
+  min-height: 82svh;
+  display: flex;
+  align-items: center;
+  padding: 150px 0 90px;
+  overflow: hidden;
+}
+.nf-glow {
+  position: absolute;
+  inset: -30% 0 auto 0;
+  height: 100%;
+  background: var(--glow);
+  pointer-events: none;
+  animation: nf-breathe 7s var(--ease) infinite;
+}
+@keyframes nf-breathe {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+.nf-in { position: relative; display: grid; gap: 18px; max-width: var(--measure); }
+.nf-title { font-size: var(--step-2xl); }
+.nf-title em { font-style: normal; color: var(--accent); }
+.nf-lead { color: var(--text-mute); line-height: 2; }
+.nf-actions { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+.nf-note {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--step-xs);
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 560px) {
+  .nf { padding: 130px 0 60px; min-height: 70svh; }
+  .nf-actions .btn { width: 100%; justify-content: center; }
+}
