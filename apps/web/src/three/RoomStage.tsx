@@ -1,6 +1,7 @@
 import { Html, PerspectiveCamera, useAnimations, useGLTF } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import * as THREE from 'three';
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { useMenu } from '../store/menu';
@@ -9,6 +10,7 @@ import { useTheme } from '../store/theme';
 
 const CDN = (import.meta.env.VITE_CDN_BASE ?? '').replace(/\/$/, '');
 export const MODEL_URL = `${CDN}/models/jueun.glb`;
+const MODEL_LOCAL = '/models/jueun.glb';
 
 const ONE_SHOT: ClipName[] = ['excited', 'hit'];
 const GATES = 12;
@@ -197,6 +199,55 @@ function Gates({
   );
 }
 
+type JueunProps = {
+  progress: React.MutableRefObject<number>;
+  velocity: React.MutableRefObject<number>;
+  lamp: string;
+  intensity: number;
+  menu: React.MutableRefObject<number>;
+  onPass: (n: number) => void;
+  onOpen: () => void;
+};
+
+class ModelBoundary extends Component<{ onFail: () => void; children: ReactNode }, { dead: boolean }> {
+  state = { dead: false };
+  static getDerivedStateFromError() {
+    return { dead: true };
+  }
+  componentDidCatch(err: unknown) {
+    console.warn('[jueun] 모델 로드 실패', err);
+    this.props.onFail();
+  }
+  render() {
+    return this.state.dead ? null : this.props.children;
+  }
+}
+
+function JueunWithFallback(props: JueunProps) {
+  const [src, setSrc] = useState(MODEL_URL);
+
+  const fail = useCallback(() => {
+    setSrc((cur) => {
+      try {
+        useGLTF.clear(cur);
+      } catch {
+        /* noop */
+      }
+      return cur !== MODEL_LOCAL ? MODEL_LOCAL : '';
+    });
+  }, []);
+
+  if (!src) return null;
+
+  return (
+    <ModelBoundary key={src} onFail={fail}>
+      <Suspense fallback={null}>
+        <Jueun {...props} url={src} />
+      </Suspense>
+    </ModelBoundary>
+  );
+}
+
 function Jueun({
   progress,
   velocity,
@@ -205,17 +256,10 @@ function Jueun({
   menu,
   onPass,
   onOpen,
-}: {
-  progress: React.MutableRefObject<number>;
-  velocity: React.MutableRefObject<number>;
-  lamp: string;
-  intensity: number;
-  menu: React.MutableRefObject<number>;
-  onPass: (n: number) => void;
-  onOpen: () => void;
-}) {
+  url,
+}: JueunProps & { url: string }) {
   const group = useRef<THREE.Group>(null);
-  const { scene, animations } = useGLTF(MODEL_URL, false, true);
+  const { scene, animations } = useGLTF(url, false, true);
   const model = useMemo(() => skeletonClone(scene), [scene]);
   const { actions, mixer } = useAnimations(animations, group);
   const size = useThree((s) => s.size);
@@ -441,21 +485,23 @@ export function RoomStage({
           <meshStandardMaterial color={cfg.ground} roughness={1} metalness={0} />
         </mesh>
         <Gates color={cfg.gate} menu={menu} passed={passed} onPick={onPick} />
-        <Suspense fallback={null}>
-          <Jueun
-            progress={progress}
-            velocity={velocity}
-            lamp={cfg.lamp}
-            intensity={theme === 'dark' ? 9 : 4}
-            menu={menu}
-            onPass={onPass}
-            onOpen={onOpenMenu}
-          />
-        </Suspense>
+        <JueunWithFallback
+          progress={progress}
+          velocity={velocity}
+          lamp={cfg.lamp}
+          intensity={theme === 'dark' ? 9 : 4}
+          menu={menu}
+          onPass={onPass}
+          onOpen={onOpenMenu}
+        />
       </Canvas>
       <div className="room-vignette" aria-hidden />
     </div>
   );
 }
 
-useGLTF.preload(MODEL_URL);
+try {
+  useGLTF.preload(MODEL_URL);
+} catch {
+  /* noop */
+}
